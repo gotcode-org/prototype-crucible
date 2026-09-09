@@ -1,0 +1,47 @@
+name: "Rolling Cluster Patching by AZ"
+info: |
+  Patches servers zone-by-zone (AZ-1, then AZ-2, then AZ-3).
+  Aborts the pipeline immediately if any zone patching fails.
+
+jobs:
+  # ────────────────────────────────────────────────────────
+  # STAGE 1: Patch AZ-1
+  # ────────────────────────────────────────────────────────
+  - cluster: patch-az-1
+    priority: 10
+    tasks:
+      - name: patch-az1-node-1
+        command: "echo 'Starting patch on AZ-1 Node 1...' && sleep 2 && echo 'AZ-1 Node 1 patch successful.'"
+      - name: patch-az1-node-2
+        command: "echo 'Starting patch on AZ-1 Node 2...' && sleep 2 && echo 'AZ-1 Node 2 patch successful.'"
+
+  # ────────────────────────────────────────────────────────
+  # STAGE 2: Patch AZ-2 (Runs only if AZ-1 tier succeeds)
+  # ────────────────────────────────────────────────────────
+  - cluster: patch-az-2
+    priority: 20
+    # run_on defaults to "success", meaning it only executes if no previous jobs failed
+    tasks:
+      - name: patch-az2-node-1
+        command: "echo 'Starting patch on AZ-2 Node 1...' && sleep 2 && echo 'AZ-2 Node 1 patch successful.'"
+      - name: patch-az2-node-2
+        command: "echo 'Starting patch on AZ-2 Node 2...' && sleep 2 && echo 'AZ-2 Node 2 patch successful.'"
+
+  # ────────────────────────────────────────────────────────
+  # STAGE 3: Patch AZ-3 (Runs only if AZ-2 tier succeeds)
+  # ────────────────────────────────────────────────────────
+  - cluster: patch-az-3
+    priority: 30
+    tasks:
+      - name: patch-az3-node-1
+        command: "echo 'Starting patch on AZ-3 Node 1...' && sleep 2 && echo 'AZ-3 Node 1 patch successful.'"
+      - name: patch-az3-node-2
+        command: "echo 'Starting patch on AZ-3 Node 2...' && sleep 2 && echo 'AZ-3 Node 2 patch successful.'"
+
+  # ────────────────────────────────────────────────────────
+  # OPTIONAL: Failure Hook (Runs if any AZ patch fails)
+  # ────────────────────────────────────────────────────────
+  - name: alert-on-failure
+    command: "echo 'ALERT: Rolling patch failed! Rolling back or paging on-call...'"
+    priority: 40
+    run_on: failure

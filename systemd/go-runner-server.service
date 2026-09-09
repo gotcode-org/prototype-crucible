@@ -1,0 +1,17 @@
+[Unit]
+Description=Go-Runner Core Server (gRPC)
+After=network.target
+
+[Service]
+Type=simple
+User=ansible
+Group=ansible
+WorkingDirectory=/home/ansible
+EnvironmentFile=-/home/ansible/.ansible.env
+ExecStart=/usr/local/bin/go-runner-server -c /home/ansible/server.yaml --reports-dir /home/ansible/reports --configs-dir /home/ansible/ansible/runner
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

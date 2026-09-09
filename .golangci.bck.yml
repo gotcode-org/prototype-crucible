@@ -1,0 +1,50 @@
+# golangci-lint configuration file
+# See: https://golangci-lint.run/usage/configuration/
+
+run:
+  timeout: 5m
+  issues-exit-code: 1
+  tests: true
+
+linters:
+  disable-all: true
+  enable:
+    - errcheck      # checks for unchecked errors
+    - gosimple      # linter for Go source code that specializes in simplifying code
+    - govet         # reports suspicious constructs, such as Printf calls whose arguments do not align with the format string
+    - ineffassign   # detects when assignments to existing variables are not used
+    - staticcheck   # various static analysis checks
+    - typecheck     # parses and type-checks Go code
+    - unused        # checks Go code for unused constants, variables, functions and types
+    - gofmt         # checks whether code was gofmt-ed
+    - goimports     # checks whether code was goimports-ed (if installed)
+    - revive        # drop-in replacement of golint with more customization
+
+linters-settings:
+  govet:
+    enable-all: true
+    disable:
+      - fieldalignment # disable struct field alignment optimization suggestion to avoid noise
+  revive:
+    rules:
+      - name: exported
+        severity: warning
+        disabled: true # disable mandatory comments on all exported symbols to keep code simple
+      - name: package-comments
+        disabled: true
+
+issues:
+  exclude-use-default: false
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+  # Exclude generated code and directories
+  exclude-dirs:
+    - gen
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - errcheck
+    - path: gen/.*
+      linters:
+        - typecheck

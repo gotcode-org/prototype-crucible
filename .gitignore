@@ -1,0 +1,36 @@
+# Binaries
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+
+# Go
+vendor/
+*.test
+*.out
+
+# Generated proto code (can be regenerated with `make proto`)
+# Comment this line if you want to commit generated code
+# gen/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# CLI config (contains tokens — never commit!)
+~/.go-runner/
+
+# Local server config (contains SMTP credentials — copy from server.yaml.sample)
+server.yaml

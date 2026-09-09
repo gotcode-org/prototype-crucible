@@ -1,0 +1,46 @@
+# tasks.yaml — example task config (backward compatible with py-runner format)
+# Run with:  go-runner run tasks.yaml --follow
+
+name: "Pipeline: example-deployment"
+info: |
+  Example pipeline demonstrating all scheduling features.
+  Triggered by ${USER} from ${PWD} at epoch ${TIMESTAMP}.
+
+jobs:
+  # 1. High-priority standalone job (runs immediately, first tier)
+  - name: preflight-checks
+    command: "echo 'Running preflight checks...' && sleep 1"
+    priority: 1
+
+  # 2. Parallel cluster — all three run concurrently in priority tier 5
+  - cluster: web-servers
+    priority: 5
+    tasks:
+      - name: web-us-east
+        command: "echo 'Deploying to US-East...' && sleep 2"
+      - name: web-us-west
+        command: "echo 'Deploying to US-West...' && sleep 2"
+      - name: web-eu-west
+        command: "echo 'Deploying to EU-West...' && sleep 2"
+
+  # 3. Wait barrier — runs after web-servers tier completes
+  - name: smoke-tests
+    command: "echo 'Running smoke tests...' && sleep 1"
+    priority: 5
+    wait_for_completion: true
+
+  # 4. Conditional jobs in tier 10
+  - name: notify-success
+    command: "echo 'Deployment succeeded! Notifying team...'"
+    priority: 10
+    run_on: success
+
+  - name: notify-failure
+    command: "echo 'WARNING: Deployment failed! Alerting on-call...'"
+    priority: 10
+    run_on: failure
+
+  - name: cleanup
+    command: "echo 'Running cleanup (always runs)...'"
+    priority: 10
+    run_on: always

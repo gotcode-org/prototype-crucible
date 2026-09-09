@@ -1,0 +1,216 @@
+syntax = "proto3";
+
+package runner;
+
+option go_package = "git.gotunix.net/samples-golang/ansible/gen/runner";
+
+import "google/protobuf/timestamp.proto";
+
+// ---------------------------------------------------------------------------
+// Service
+// ---------------------------------------------------------------------------
+
+service JobService {
+  // Execution
+  rpc RunJob    (RunJobRequest)    returns (RunJobResponse);
+  rpc CancelRun (CancelRunRequest) returns (CancelRunResponse);
+
+  // Scheduling
+  rpc CreateSchedule (CreateScheduleRequest) returns (Schedule);
+  rpc UpdateSchedule (UpdateScheduleRequest) returns (Schedule);
+  rpc DeleteSchedule (DeleteScheduleRequest) returns (DeleteScheduleResponse);
+  rpc ListSchedules  (ListSchedulesRequest)  returns (ListSchedulesResponse);
+
+  // Observability
+  rpc GetRun     (GetRunRequest)    returns (Run);
+  rpc ListRuns   (ListRunsRequest)  returns (ListRunsResponse);
+  rpc WatchRun   (WatchRunRequest)  returns (stream JobEvent);
+  rpc StreamLogs (StreamLogsRequest) returns (stream LogChunk);
+
+  // Auth / Token management (all require a valid token)
+  rpc CreateToken (CreateTokenRequest) returns (CreateTokenResponse);
+  rpc RevokeToken (RevokeTokenRequest) returns (RevokeTokenResponse);
+  rpc ListTokens  (ListTokensRequest)  returns (ListTokensResponse);
+
+  // History Management
+  rpc ClearHistory (ClearHistoryRequest) returns (ClearHistoryResponse);
+}
+
+// ---------------------------------------------------------------------------
+// Execution
+// ---------------------------------------------------------------------------
+
+message RunJobRequest {
+  string config_path = 1;
+  map<string, string> env = 2;
+}
+
+message RunJobResponse {
+  string run_id = 1;
+}
+
+message CancelRunRequest {
+  string run_id = 1;
+}
+
+message CancelRunResponse {
+  bool ok = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Scheduling
+// ---------------------------------------------------------------------------
+
+enum TriggerType {
+  AD_HOC    = 0;
+  ONE_TIME  = 1;
+  RECURRING = 2;
+}
+
+message Schedule {
+  string       id           = 1;
+  string       name         = 2;
+  string       config_path  = 3;
+  TriggerType  trigger_type = 4;
+  string       cron_expr    = 5;
+  google.protobuf.Timestamp run_at   = 6;
+  bool         enabled      = 7;
+  google.protobuf.Timestamp last_run = 8;
+  google.protobuf.Timestamp next_run = 9;
+}
+
+message CreateScheduleRequest {
+  string      name        = 1;
+  string      config_path = 2;
+  TriggerType trigger_type = 3;
+  string      cron_expr   = 4;
+  google.protobuf.Timestamp run_at = 5;
+  map<string, string> env = 6;
+}
+
+message UpdateScheduleRequest {
+  string   id      = 1;
+  bool     enabled = 2;
+  string   cron_expr = 3;
+  google.protobuf.Timestamp run_at = 4;
+}
+
+message DeleteScheduleRequest {
+  string id = 1;
+}
+
+message DeleteScheduleResponse {
+  bool ok = 1;
+}
+
+message ListSchedulesRequest {}
+
+message ListSchedulesResponse {
+  repeated Schedule schedules = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Runs
+// ---------------------------------------------------------------------------
+
+message Run {
+  string run_id      = 1;
+  string schedule_id = 2;
+  string config_path = 3;
+  string status      = 4; // running | success | failed | cancelled
+  google.protobuf.Timestamp started_at  = 5;
+  google.protobuf.Timestamp finished_at = 6;
+  repeated JobEvent jobs = 7;
+}
+
+message GetRunRequest {
+  string run_id = 1;
+}
+
+message ListRunsRequest {
+  int32  limit  = 1;
+  int32  offset = 2;
+  string status = 3; // optional filter
+  string job_name_filter = 4;
+  string cluster_filter = 5;
+  string date_filter = 6;
+}
+
+message ListRunsResponse {
+  repeated Run runs  = 1;
+  int32        total = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Streaming
+// ---------------------------------------------------------------------------
+
+message WatchRunRequest {
+  string run_id = 1;
+}
+
+message JobEvent {
+  string run_id     = 1;
+  string job_name   = 2;
+  string group_name = 3;
+  string state      = 4;
+  int64  duration_ms = 5;
+  google.protobuf.Timestamp timestamp = 6;
+}
+
+message StreamLogsRequest {
+  string run_id   = 1;
+  string job_name = 2; // empty = stream all jobs in order
+}
+
+message LogChunk {
+  string run_id   = 1;
+  string job_name = 2;
+  string stream   = 3; // "stdout" or "stderr"
+  string data     = 4;
+  bool   is_eof   = 5;
+  google.protobuf.Timestamp timestamp = 6;
+}
+
+// ---------------------------------------------------------------------------
+// Auth
+// ---------------------------------------------------------------------------
+
+message CreateTokenRequest {
+  string name                       = 1;
+  google.protobuf.Timestamp expires_at = 2; // optional; omit = never expires
+}
+
+message CreateTokenResponse {
+  string id    = 1;
+  string name  = 2;
+  string token = 3; // plaintext — returned ONCE, never stored
+}
+
+message RevokeTokenRequest {
+  string id = 1;
+}
+
+message RevokeTokenResponse {
+  bool ok = 1;
+}
+
+message ListTokensRequest {}
+
+message ListTokensResponse {
+  repeated TokenInfo tokens = 1;
+}
+
+message TokenInfo {
+  string id      = 1;
+  string name    = 2;
+  bool   revoked = 3;
+  google.protobuf.Timestamp created_at  = 4;
+  google.protobuf.Timestamp last_used   = 5;
+  google.protobuf.Timestamp expires_at  = 6;
+}
+
+message ClearHistoryRequest {}
+message ClearHistoryResponse {
+  bool ok = 1;
+}

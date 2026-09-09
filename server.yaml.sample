@@ -1,0 +1,29 @@
+# server.yaml — go-runner-server configuration
+# All fields are optional; defaults are shown.
+
+# gRPC listener address
+grpc_addr: ":50051"
+
+# Health check HTTP listener
+http_addr: ":8080"
+
+# SQLite database file path
+db_path: "go-runner.db"
+
+# Log level: debug | info | warn | error
+log_level: "info"
+
+# Default directory searched for task YAML files (informational only)
+configs_dir: "."
+
+# Web dashboard base URL (for links in notification emails).
+# web_url: "https://runner.example.com"
+
+# SMTP configuration for email notifications.
+# If omitted, notifications are disabled regardless of task YAML settings.
+# smtp:
+#   host: "smtp.example.com"
+#   port: 587
+#   user: "runner@example.com"
+#   password: "secret"
+#   from: "go-runner <runner@example.com>"
