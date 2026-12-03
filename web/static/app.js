@@ -403,12 +403,28 @@ const GoRunner = (() => {
     });
   }
 
+  function setLiveBadgeVisible(visible) {
+    const liveBadge = document.getElementById('live-badge');
+    if (!liveBadge) return;
+    if (visible) {
+      liveBadge.classList.remove('hidden');
+      liveBadge.classList.add('inline-flex');
+      liveBadge.style.display = 'inline-flex';
+    } else {
+      liveBadge.classList.remove('inline-flex');
+      liveBadge.classList.add('hidden');
+      liveBadge.style.display = 'none';
+    }
+  }
+
   function showLogOverlay() {
     const panel = document.getElementById('terminal-panel');
     if (!panel) return;
 
     isLogOpen = true;
     panel.classList.remove('hidden');
+    panel.classList.add('flex');
+    panel.style.display = 'flex';
     document.body.classList.add('overflow-hidden');
 
     if (!termOpened && term) {
@@ -444,11 +460,14 @@ const GoRunner = (() => {
     highlightActiveJobRow(null);
 
     const panel = document.getElementById('terminal-panel');
-    if (panel) panel.classList.add('hidden');
+    if (panel) {
+      panel.classList.remove('flex');
+      panel.classList.add('hidden');
+      panel.style.display = 'none';
+    }
     document.body.classList.remove('overflow-hidden');
 
-    const liveBadge = document.getElementById('live-badge');
-    if (liveBadge) liveBadge.classList.add('hidden');
+    setLiveBadgeVisible(false);
   }
 
   function highlightActiveJobRow(jobName) {
@@ -625,13 +644,12 @@ const GoRunner = (() => {
 
     const label = document.getElementById('log-job-label');
     if (label) label.textContent = jobName;
-    const liveBadge = document.getElementById('live-badge');
 
     const url = `/api/logs/${encodeURIComponent(runID)}/${encodeURIComponent(jobName)}`;
     const source = new EventSource(url);
     currentJobSource = source;
 
-    if (liveBadge) liveBadge.classList.remove('hidden');
+    setLiveBadgeVisible(true);
 
     source.addEventListener('log', (e) => {
       const chunk = JSON.parse(e.data);
@@ -644,14 +662,14 @@ const GoRunner = (() => {
     });
 
     source.addEventListener('close', () => {
-      if (liveBadge) liveBadge.classList.add('hidden');
+      setLiveBadgeVisible(false);
       term.writeln('\x1b[2m\n[stream closed]\x1b[0m');
       source.close();
       currentJobSource = null;
     });
 
     source.addEventListener('error', () => {
-      if (liveBadge) liveBadge.classList.add('hidden');
+      setLiveBadgeVisible(false);
       term.writeln('\x1b[31m[connection error]\x1b[0m');
       source.close();
       currentJobSource = null;

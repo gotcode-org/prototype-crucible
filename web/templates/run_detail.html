@@ -114,7 +114,8 @@
   <!-- Full-Screen Terminal Log Viewer Overlay (hidden until Logs is clicked) -->
   <section
     id="terminal-panel"
-    class="hidden fixed inset-0 z-[60] bg-zinc-950 flex flex-col"
+    class="hidden fixed inset-0 z-[60] bg-zinc-950 flex-col"
+    style="display: none;"
     role="dialog"
     aria-modal="true"
     aria-label="Job Log Output"
@@ -132,7 +133,7 @@
         <span class="text-emerald-400 font-mono text-xs font-medium truncate" id="log-job-label">
           no job selected
         </span>
-        <span class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 animate-pulse shrink-0" id="live-badge">
+        <span class="hidden items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 animate-pulse shrink-0" style="display: none;" id="live-badge">
           ● LIVE
         </span>
       </div>
