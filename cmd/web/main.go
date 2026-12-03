@@ -115,6 +115,7 @@ func runWeb(cfg *config.WebConfig) error {
 	// Pages
 	r.Get("/", handleIndex(cfg, client))
 	r.Get("/runs/{runID}", handleRunDetail(cfg, client))
+	r.Get("/runs/{runID}/logs/{jobName}", handleJobLog(cfg, client))
 	r.Get("/schedules", handleSchedules(cfg, client))
 
 	// API — SSE and JSON
@@ -168,6 +169,17 @@ func handleRunDetail(_ *config.WebConfig, _ runner.JobServiceClient) http.Handle
 	tmpl := loadTemplate("run_detail.html")
 	return func(w http.ResponseWriter, r *http.Request) {
 		renderTemplate(w, tmpl, map[string]interface{}{"Version": version.Version})
+	}
+}
+
+func handleJobLog(_ *config.WebConfig, _ runner.JobServiceClient) http.HandlerFunc {
+	tmpl := loadTemplate("log_viewer.html")
+	return func(w http.ResponseWriter, r *http.Request) {
+		renderTemplate(w, tmpl, map[string]interface{}{
+			"Version": version.Version,
+			"RunID":   chi.URLParam(r, "runID"),
+			"JobName": chi.URLParam(r, "jobName"),
+		})
 	}
 }
 

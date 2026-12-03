@@ -383,153 +383,9 @@ const GoRunner = (() => {
     }
   }
 
-  // ── Run Detail & Full-Screen Log Window ────────────────────────────────
-
-  let term = null;
-  let termOpened = false;
-  let fitAddon = null;
-  let currentJobSource = null;
-  let currentJobName = null;
-  let isLogOpen = false;
-
-  function safeFitTerminal() {
-    if (!fitAddon || !termOpened || !isLogOpen) return;
-    requestAnimationFrame(() => {
-      try {
-        fitAddon.fit();
-      } catch (_) {
-        // Ignore fit calls while container is transitioning
-      }
-    });
-  }
-
-  function setLiveBadgeVisible(visible) {
-    const liveBadge = document.getElementById('live-badge');
-    if (!liveBadge) return;
-    if (visible) {
-      liveBadge.classList.remove('hidden');
-      liveBadge.classList.add('inline-flex');
-      liveBadge.style.display = 'inline-flex';
-    } else {
-      liveBadge.classList.remove('inline-flex');
-      liveBadge.classList.add('hidden');
-      liveBadge.style.display = 'none';
-    }
-  }
-
-  function showLogOverlay() {
-    const panel = document.getElementById('terminal-panel');
-    if (!panel) return;
-
-    isLogOpen = true;
-    panel.classList.remove('hidden');
-    panel.classList.add('flex');
-    panel.style.display = 'flex';
-    document.body.classList.add('overflow-hidden');
-
-    if (!termOpened && term) {
-      const container = document.getElementById('terminal-container');
-      if (container) {
-        term.open(container);
-        termOpened = true;
-        if (typeof ResizeObserver !== 'undefined') {
-          const ro = new ResizeObserver(safeFitTerminal);
-          ro.observe(container);
-        }
-      }
-    }
-
-    if (fitAddon && termOpened) {
-      try {
-        fitAddon.fit();
-      } catch (_) {
-        // Ignore fit calls while container is transitioning
-      }
-    }
-    safeFitTerminal();
-  }
-
-  function closeJobLog() {
-    if (currentJobSource) {
-      currentJobSource.close();
-      currentJobSource = null;
-    }
-
-    isLogOpen = false;
-    currentJobName = null;
-    highlightActiveJobRow(null);
-
-    const panel = document.getElementById('terminal-panel');
-    if (panel) {
-      panel.classList.remove('flex');
-      panel.classList.add('hidden');
-      panel.style.display = 'none';
-    }
-    document.body.classList.remove('overflow-hidden');
-
-    setLiveBadgeVisible(false);
-  }
-
-  function highlightActiveJobRow(jobName) {
-    const tbody = document.getElementById('jobs-body');
-    if (!tbody) return;
-    tbody.querySelectorAll('tr').forEach(tr => {
-      tr.classList.remove('bg-emerald-500/5');
-    });
-    if (!jobName) return;
-    const safeDOMId = jobName.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const activeRow = document.getElementById(`job-row-${safeDOMId}`);
-    if (activeRow) {
-      activeRow.classList.add('bg-emerald-500/5');
-    }
-  }
+  // ── Run Detail ──────────────────────────────────────────────────────────
 
   function initRunDetail(runID) {
-    // Initialize xterm.js terminal with Crucible zinc/emerald theme
-    term = new Terminal({
-      convertEol: true,
-      scrollback: 9999999, // unlimited scrollback
-      fontFamily: '"JetBrains Mono", "Fira Code", monospace',
-      fontSize: 13,
-      theme: {
-        background: '#09090b', // Zinc 950
-        foreground: '#f4f4f5', // Zinc 100
-        cursor:     '#34d399', // Emerald 400
-        selectionBackground: 'rgba(16, 185, 129, 0.28)',
-        black:   '#09090b', red:     '#fb7185',
-        green:   '#34d399', yellow:  '#fbbf24',
-        blue:    '#22d3ee', magenta: '#c084fc',
-        cyan:    '#22d3ee', white:   '#f4f4f5',
-        brightBlack: '#52525b',
-      },
-    });
-    fitAddon = new FitAddon.FitAddon();
-    term.loadAddon(fitAddon);
-
-    window.addEventListener('resize', safeFitTerminal);
-
-    // Delegated click handler for Logs buttons (safe for any job name characters)
-    const jobsBody = document.getElementById('jobs-body');
-    if (jobsBody) {
-      jobsBody.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-action="open-log"]');
-        if (!btn) return;
-        const rID = btn.getAttribute('data-run-id');
-        const jName = btn.getAttribute('data-job-name');
-        if (rID && jName) {
-          openJobLog(rID, jName);
-        }
-      });
-    }
-
-    // ESC closes the full-screen log overlay
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isLogOpen) {
-        closeJobLog();
-      }
-    });
-
-    // Load run metadata and set up job state watch
     loadRunDetail(runID);
     watchRunEvents(runID);
   }
@@ -543,9 +399,6 @@ const GoRunner = (() => {
 
       renderJobsTable(run.jobs || [], runID);
       checkJobReports(run.jobs || [], runID);
-      if (currentJobName) {
-        highlightActiveJobRow(currentJobName);
-      }
     } catch (e) {
       document.getElementById('run-id-display').textContent = 'Error loading run';
       console.error(e);
@@ -571,7 +424,7 @@ const GoRunner = (() => {
               const td = tr.querySelector('td:last-child');
               if (td && !td.querySelector('.report-btn')) {
                 td.insertAdjacentHTML('beforeend', `
-                  <a href="${reportPath}" target="_blank" title="View HTML Report" class="report-btn ml-2 inline-flex items-center justify-center px-2.5 py-1 text-[11px] font-mono font-semibold rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 transition-colors">
+                  <a href="${reportPath}" target="_blank" rel="noopener noreferrer" title="View HTML Report" class="report-btn ml-2 inline-flex items-center justify-center px-2.5 py-1 text-[11px] font-mono font-semibold rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 transition-colors">
                     Report &rarr;
                   </a>
                 `);
@@ -584,21 +437,22 @@ const GoRunner = (() => {
   }
 
   function renderJobRowCells(runID, groupName, jobName, state, durationMs, reportBtnHtml = '') {
+    const logHref = `/runs/${encodeURIComponent(runID)}/logs/${encodeURIComponent(jobName)}`;
     return `
       <td class="px-5 py-3 text-zinc-400 uppercase text-[11px] tracking-wider">${escapeHtml(groupName)}</td>
       <td class="px-5 py-3 text-zinc-200 font-semibold">${escapeHtml(jobName)}</td>
       <td class="px-5 py-3">${statusBadge(state)}</td>
       <td class="px-5 py-3 text-zinc-300 text-xs">${fmtMs(durationMs)}</td>
       <td class="px-5 py-3 text-right whitespace-nowrap">
-        <button
-          type="button"
-          data-action="open-log"
-          data-run-id="${escapeHtml(runID)}"
-          data-job-name="${escapeHtml(jobName)}"
-          class="inline-flex items-center justify-center px-2.5 py-1 text-[11px] font-mono font-semibold rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-colors cursor-pointer"
+        <a
+          href="${logHref}"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open live logs in new tab"
+          class="inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-mono font-semibold rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-colors"
         >
-          &gt;_ Logs
-        </button>
+          &gt;_ Logs <span aria-hidden="true">&#8599;</span>
+        </a>
         ${reportBtnHtml}
       </td>
     `;
@@ -625,57 +479,6 @@ const GoRunner = (() => {
         </tr>
       `;
     }).join('');
-  }
-
-  function openJobLog(runID, jobName) {
-    // Close any existing SSE stream
-    if (currentJobSource) {
-      currentJobSource.close();
-      currentJobSource = null;
-    }
-
-    currentJobName = jobName;
-    highlightActiveJobRow(jobName);
-    showLogOverlay();
-
-    term.reset();
-    term.writeln(`\x1b[1;32m=== ${jobName} ===\x1b[0m`);
-    term.writeln('');
-
-    const label = document.getElementById('log-job-label');
-    if (label) label.textContent = jobName;
-
-    const url = `/api/logs/${encodeURIComponent(runID)}/${encodeURIComponent(jobName)}`;
-    const source = new EventSource(url);
-    currentJobSource = source;
-
-    setLiveBadgeVisible(true);
-
-    source.addEventListener('log', (e) => {
-      const chunk = JSON.parse(e.data);
-      if (chunk.stream === 'stderr') {
-        // Render stderr in red
-        term.writeln(`\x1b[31m${chunk.data}\x1b[0m`);
-      } else {
-        term.writeln(chunk.data);
-      }
-    });
-
-    source.addEventListener('close', () => {
-      setLiveBadgeVisible(false);
-      term.writeln('\x1b[2m\n[stream closed]\x1b[0m');
-      source.close();
-      currentJobSource = null;
-    });
-
-    source.addEventListener('error', () => {
-      setLiveBadgeVisible(false);
-      term.writeln('\x1b[31m[connection error]\x1b[0m');
-      source.close();
-      currentJobSource = null;
-    });
-
-    safeFitTerminal();
   }
 
   function watchRunEvents(runID) {
@@ -706,9 +509,6 @@ const GoRunner = (() => {
       const reportBtnHtml = existingBtn ? existingBtn.outerHTML : '';
 
       row.innerHTML = renderJobRowCells(runID, groupName, jobName, state, durationMs, reportBtnHtml);
-      if (currentJobName === jobName) {
-        row.classList.add('bg-emerald-500/5');
-      }
 
       // Update overall run status badge
       if (state === 'failed') {
@@ -733,13 +533,109 @@ const GoRunner = (() => {
     });
   }
 
+  // ── Standalone Full-Screen Log Viewer (New Tab) ─────────────────────────
+
+  function setLiveBadgeVisible(visible) {
+    const liveBadge = document.getElementById('live-badge');
+    if (!liveBadge) return;
+    if (visible) {
+      liveBadge.classList.remove('hidden');
+      liveBadge.classList.add('inline-flex');
+      liveBadge.style.display = 'inline-flex';
+    } else {
+      liveBadge.classList.remove('inline-flex');
+      liveBadge.classList.add('hidden');
+      liveBadge.style.display = 'none';
+    }
+  }
+
+  function initLogViewer(runID, jobName) {
+    const term = new Terminal({
+      convertEol: true,
+      scrollback: 9999999, // unlimited scrollback
+      fontFamily: '"JetBrains Mono", "Fira Code", monospace',
+      fontSize: 13,
+      theme: {
+        background: '#09090b', // Zinc 950
+        foreground: '#f4f4f5', // Zinc 100
+        cursor:     '#34d399', // Emerald 400
+        selectionBackground: 'rgba(16, 185, 129, 0.28)',
+        black:   '#09090b', red:     '#fb7185',
+        green:   '#34d399', yellow:  '#fbbf24',
+        blue:    '#22d3ee', magenta: '#c084fc',
+        cyan:    '#22d3ee', white:   '#f4f4f5',
+        brightBlack: '#52525b',
+      },
+    });
+
+    const fitAddon = new FitAddon.FitAddon();
+    term.loadAddon(fitAddon);
+
+    const container = document.getElementById('terminal-container');
+    term.open(container);
+
+    const safeFit = () => {
+      requestAnimationFrame(() => {
+        try {
+          fitAddon.fit();
+        } catch (_) {
+          // Ignore fit errors during resize transitions
+        }
+      });
+    };
+
+    try {
+      fitAddon.fit();
+    } catch (_) {
+      // Fallback handled by safeFit
+    }
+    safeFit();
+
+    window.addEventListener('resize', safeFit);
+    if (typeof ResizeObserver !== 'undefined' && container) {
+      const ro = new ResizeObserver(safeFit);
+      ro.observe(container);
+    }
+
+    term.writeln(`\x1b[1;32m=== ${jobName} ===\x1b[0m`);
+    term.writeln('');
+
+    const url = `/api/logs/${encodeURIComponent(runID)}/${encodeURIComponent(jobName)}`;
+    const source = new EventSource(url);
+    setLiveBadgeVisible(true);
+
+    source.addEventListener('log', (e) => {
+      const chunk = JSON.parse(e.data);
+      if (chunk.stream === 'stderr') {
+        term.writeln(`\x1b[31m${chunk.data}\x1b[0m`);
+      } else {
+        term.writeln(chunk.data);
+      }
+    });
+
+    source.addEventListener('close', () => {
+      setLiveBadgeVisible(false);
+      term.writeln('\x1b[2m\n[stream closed]\x1b[0m');
+      source.close();
+    });
+
+    source.addEventListener('error', () => {
+      setLiveBadgeVisible(false);
+      term.writeln('\x1b[31m[connection error]\x1b[0m');
+      source.close();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      source.close();
+    });
+  }
+
   // ── Public API ──────────────────────────────────────────────────────────
   return {
     initDashboard,
     initRunDetail,
+    initLogViewer,
     initSchedules,
-    openJobLog,
-    closeJobLog,
     applyJobFilter,
     applyClusterFilter,
     applyDateFilter,
