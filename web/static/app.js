@@ -386,13 +386,14 @@ const GoRunner = (() => {
   // ── Run Detail & Full-Screen Log Window ────────────────────────────────
 
   let term = null;
+  let termOpened = false;
   let fitAddon = null;
   let currentJobSource = null;
   let currentJobName = null;
-  let isFullscreenLog = false;
+  let isLogOpen = false;
 
   function safeFitTerminal() {
-    if (!fitAddon) return;
+    if (!fitAddon || !termOpened || !isLogOpen) return;
     requestAnimationFrame(() => {
       try {
         fitAddon.fit();
@@ -402,33 +403,27 @@ const GoRunner = (() => {
     });
   }
 
-  function setFullscreenLog(enabled) {
+  function showLogOverlay() {
     const panel = document.getElementById('terminal-panel');
     if (!panel) return;
 
-    isFullscreenLog = Boolean(enabled);
-    const label = document.getElementById('fullscreen-log-label');
-    const iconExpand = document.getElementById('fullscreen-icon-expand');
-    const iconCompress = document.getElementById('fullscreen-icon-compress');
-    const escHint = document.getElementById('fullscreen-esc-hint');
+    isLogOpen = true;
+    panel.classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
 
-    if (isFullscreenLog) {
-      panel.classList.add('terminal-fullscreen');
-      document.body.classList.add('overflow-hidden');
-      if (label) label.textContent = 'Exit Full Screen';
-      if (iconExpand) iconExpand.classList.add('hidden');
-      if (iconCompress) iconCompress.classList.remove('hidden');
-      if (escHint) escHint.classList.remove('hidden');
-    } else {
-      panel.classList.remove('terminal-fullscreen');
-      document.body.classList.remove('overflow-hidden');
-      if (label) label.textContent = 'Full Screen';
-      if (iconExpand) iconExpand.classList.remove('hidden');
-      if (iconCompress) iconCompress.classList.add('hidden');
-      if (escHint) escHint.classList.add('hidden');
+    if (!termOpened && term) {
+      const container = document.getElementById('terminal-container');
+      if (container) {
+        term.open(container);
+        termOpened = true;
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(safeFitTerminal);
+          ro.observe(container);
+        }
+      }
     }
 
-    if (fitAddon) {
+    if (fitAddon && termOpened) {
       try {
         fitAddon.fit();
       } catch (_) {
@@ -438,8 +433,22 @@ const GoRunner = (() => {
     safeFitTerminal();
   }
 
-  function toggleFullscreenLog() {
-    setFullscreenLog(!isFullscreenLog);
+  function closeJobLog() {
+    if (currentJobSource) {
+      currentJobSource.close();
+      currentJobSource = null;
+    }
+
+    isLogOpen = false;
+    currentJobName = null;
+    highlightActiveJobRow(null);
+
+    const panel = document.getElementById('terminal-panel');
+    if (panel) panel.classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+
+    const liveBadge = document.getElementById('live-badge');
+    if (liveBadge) liveBadge.classList.add('hidden');
   }
 
   function highlightActiveJobRow(jobName) {
@@ -478,15 +487,7 @@ const GoRunner = (() => {
     fitAddon = new FitAddon.FitAddon();
     term.loadAddon(fitAddon);
 
-    const container = document.getElementById('terminal-container');
-    term.open(container);
-    safeFitTerminal();
-
     window.addEventListener('resize', safeFitTerminal);
-    if (typeof ResizeObserver !== 'undefined' && container) {
-      const ro = new ResizeObserver(safeFitTerminal);
-      ro.observe(container);
-    }
 
     // Delegated click handler for Logs buttons (safe for any job name characters)
     const jobsBody = document.getElementById('jobs-body');
@@ -502,14 +503,12 @@ const GoRunner = (() => {
       });
     }
 
-    // ESC exits full-screen log mode
+    // ESC closes the full-screen log overlay
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isFullscreenLog) {
-        setFullscreenLog(false);
+      if (e.key === 'Escape' && isLogOpen) {
+        closeJobLog();
       }
     });
-
-    term.writeln('\x1b[2m  Select a job above to stream its output\x1b[0m');
 
     // Load run metadata and set up job state watch
     loadRunDetail(runID);
@@ -618,9 +617,9 @@ const GoRunner = (() => {
 
     currentJobName = jobName;
     highlightActiveJobRow(jobName);
-    setFullscreenLog(true);
+    showLogOverlay();
 
-    term.clear();
+    term.reset();
     term.writeln(`\x1b[1;32m=== ${jobName} ===\x1b[0m`);
     term.writeln('');
 
@@ -722,7 +721,7 @@ const GoRunner = (() => {
     initRunDetail,
     initSchedules,
     openJobLog,
-    toggleFullscreenLog,
+    closeJobLog,
     applyJobFilter,
     applyClusterFilter,
     applyDateFilter,

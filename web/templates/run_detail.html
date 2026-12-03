@@ -84,10 +84,10 @@
     </div>
 
     <!-- Jobs Table Panel -->
-    <section class="bg-zinc-900/30 border border-zinc-800/80 rounded-xl overflow-hidden shrink-0">
+    <section class="bg-zinc-900/30 border border-zinc-800/80 rounded-xl overflow-hidden">
       <div class="p-4 border-b border-zinc-800/80 bg-zinc-900/50 flex items-center justify-between">
         <span class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200">Jobs</span>
-        <span class="text-[11px] font-mono text-zinc-500">SELECT A JOB TO STREAM LOGS</span>
+        <span class="text-[11px] font-mono text-zinc-500">CLICK LOGS TO OPEN FULL-SCREEN STREAM</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-xs text-left" id="jobs-table">
@@ -109,60 +109,58 @@
       </div>
     </section>
 
-    <!-- Terminal Log Viewer Panel (supports Full-Screen Overlay Mode) -->
-    <section
-      id="terminal-panel"
-      class="flex-1 flex flex-col min-h-[460px] bg-zinc-950 border border-zinc-800/80 rounded-xl overflow-hidden shadow-xl"
-    >
-      <!-- Terminal Chrome Header Bar -->
-      <div class="px-4 py-2.5 bg-zinc-900/70 border-b border-zinc-800/80 flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold shrink-0">
-            &gt;_
-          </span>
-          <span class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200 shrink-0">
-            Log Output
-          </span>
-          <span class="text-zinc-700 font-mono text-xs shrink-0">/</span>
-          <span class="text-emerald-400 font-mono text-xs font-medium truncate" id="log-job-label">
-            no job selected
-          </span>
-          <span class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 animate-pulse shrink-0" id="live-badge">
-            ● LIVE
-          </span>
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="fullscreen-esc-hint" class="hidden text-[10px] font-mono text-zinc-500 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800">
-            ESC to exit
-          </span>
-          <button
-            type="button"
-            id="fullscreen-log-btn"
-            onclick="GoRunner.toggleFullscreenLog()"
-            title="Toggle full-screen log window"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono text-zinc-300 hover:text-emerald-400 bg-zinc-900 hover:bg-emerald-500/10 border border-zinc-800 hover:border-emerald-500/30 transition-colors cursor-pointer"
-          >
-            <!-- Expand Icon -->
-            <svg id="fullscreen-icon-expand" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
-            </svg>
-            <!-- Compress Icon -->
-            <svg id="fullscreen-icon-compress" class="w-3.5 h-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
-            </svg>
-            <span id="fullscreen-log-label">Full Screen</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Terminal Panel Container -->
-      <div class="flex-1 bg-zinc-950 p-1.5 flex flex-col relative overflow-hidden min-h-0" id="terminal-wrapper">
-        <div class="flex-1 w-full min-h-[380px]" id="terminal-container"></div>
-      </div>
-    </section>
-
   </main>
+
+  <!-- Full-Screen Terminal Log Viewer Overlay (hidden until Logs is clicked) -->
+  <section
+    id="terminal-panel"
+    class="hidden fixed inset-0 z-[60] bg-zinc-950 flex flex-col"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Job Log Output"
+  >
+    <!-- Terminal Chrome Header Bar -->
+    <div class="px-4 py-2.5 bg-zinc-900/80 border-b border-zinc-800/80 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold shrink-0">
+          &gt;_
+        </span>
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200 shrink-0">
+          Log Output
+        </span>
+        <span class="text-zinc-700 font-mono text-xs shrink-0">/</span>
+        <span class="text-emerald-400 font-mono text-xs font-medium truncate" id="log-job-label">
+          no job selected
+        </span>
+        <span class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 animate-pulse shrink-0" id="live-badge">
+          ● LIVE
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline text-[10px] font-mono text-zinc-500 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800">
+          ESC to close
+        </span>
+        <button
+          type="button"
+          id="close-log-btn"
+          onclick="GoRunner.closeJobLog()"
+          title="Close log window (Esc)"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono text-zinc-300 hover:text-rose-400 bg-zinc-900 hover:bg-rose-500/10 border border-zinc-800 hover:border-rose-500/30 transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          <span>Close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Terminal Panel Container -->
+    <div class="flex-1 bg-zinc-950 p-2 flex flex-col relative overflow-hidden min-h-0" id="terminal-wrapper">
+      <div class="flex-1 w-full min-h-0" id="terminal-container"></div>
+    </div>
+  </section>
 
   <!-- Minimal Crucible Footer -->
   <footer class="mt-auto border-t border-zinc-800/80 bg-zinc-950 py-5 text-center text-xs font-mono text-zinc-600">
