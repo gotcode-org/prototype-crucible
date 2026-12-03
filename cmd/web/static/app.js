@@ -428,6 +428,13 @@ const GoRunner = (() => {
       if (escHint) escHint.classList.add('hidden');
     }
 
+    if (fitAddon) {
+      try {
+        fitAddon.fit();
+      } catch (_) {
+        // Ignore fit calls while container is transitioning
+      }
+    }
     safeFitTerminal();
   }
 
@@ -611,6 +618,7 @@ const GoRunner = (() => {
 
     currentJobName = jobName;
     highlightActiveJobRow(jobName);
+    setFullscreenLog(true);
 
     term.clear();
     term.writeln(`\x1b[1;32m=== ${jobName} ===\x1b[0m`);
