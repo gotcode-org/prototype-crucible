@@ -121,7 +121,7 @@ const GoRunner = (() => {
         return `
           <tr class="hover:bg-zinc-800/30 transition-colors">
             <td class="px-5 py-3 text-emerald-400 font-semibold">${displayId}</td>
-            <td class="px-5 py-3 text-zinc-300 max-w-xs truncate" title="${safeConfig}">${safeConfig}</td>
+            <td class="px-5 py-3 text-zinc-300 max-w-xs md:max-w-md xl:max-w-2xl truncate" title="${safeConfig}">${safeConfig}</td>
             <td class="px-5 py-3">${statusBadge(status)}</td>
             <td class="px-5 py-3 text-zinc-400">${fmtTime(startedAt)}</td>
             <td class="px-5 py-3 text-zinc-200 font-medium">${fmtDuration(startedAt, finishedAt)}</td>
@@ -315,7 +315,7 @@ const GoRunner = (() => {
           <tr class="hover:bg-zinc-800/30 transition-colors">
             <td class="px-5 py-3 font-semibold text-zinc-200">${name}</td>
             <td class="px-5 py-3 text-zinc-400 uppercase text-[11px]">${triggerLabel(triggerType)}</td>
-            <td class="px-5 py-3 text-zinc-400 max-w-xs truncate" title="${configPath}">${configPath}</td>
+            <td class="px-5 py-3 text-zinc-400 max-w-xs md:max-w-md xl:max-w-2xl truncate" title="${configPath}">${configPath}</td>
             <td class="px-5 py-3 text-zinc-300 font-medium">${nextRun ? fmtTime(nextRun) : '–'}</td>
             <td class="px-5 py-3">${togglePill(enabled)}</td>
           </tr>
@@ -371,7 +371,7 @@ const GoRunner = (() => {
           <tr class="hover:bg-zinc-800/30 transition-colors">
             <td class="px-5 py-3 font-semibold text-zinc-200">${name}</td>
             <td class="px-5 py-3 text-zinc-400 uppercase text-[11px]">${triggerLabel(triggerType)}</td>
-            <td class="px-5 py-3 text-zinc-400 max-w-xs truncate" title="${configPath}">${configPath}</td>
+            <td class="px-5 py-3 text-zinc-400 max-w-xs md:max-w-md xl:max-w-2xl truncate" title="${configPath}">${configPath}</td>
             <td class="px-5 py-3 text-cyan-400 text-xs">${cronExpr ? escapeHtml(cronExpr) : (runAt ? fmtTime(runAt) : '–')}</td>
             <td class="px-5 py-3 text-zinc-300 font-medium">${nextRun ? fmtTime(nextRun) : '–'}</td>
             <td class="px-5 py-3">${togglePill(enabled)}</td>
