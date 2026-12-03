@@ -1,165 +1,172 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en" class="h-full dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Run Detail — Go-Runner</title>
-  <!-- Tailwind Play CDN -->
+  <title>Run Detail — Crucible Prototype</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- xterm.js for ANSI terminal rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
-  <!-- Custom Tailwind Configuration -->
+  <link rel="stylesheet" href="/static/style.css" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
           },
         },
       },
     }
   </script>
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #020617; /* Slate 950 */
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b; /* Slate 800 */
-      border-radius: 99px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155; /* Slate 700 */
-    }
-    /* Style xterm container custom padding */
-    .xterm {
-      padding: 12px;
-    }
-    .xterm-viewport {
-      border-radius: 12px;
-    }
-  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-full flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<body class="bg-zinc-950 text-zinc-100 min-h-full flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Glowing Background Orbs -->
-  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-    <div class="absolute -top-40 -left-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-[128px]"></div>
-    <div class="absolute top-1/2 -right-40 w-96 h-96 bg-purple-500/5 rounded-full blur-[128px]"></div>
-  </div>
-
-  <!-- Navigation Bar -->
-  <nav class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/70 border-b border-slate-900/80">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        <div class="flex items-center gap-3">
-          <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 shadow-lg shadow-indigo-500/20">
-            <span class="text-white font-bold text-lg">⚙</span>
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-zinc-800/80 bg-zinc-900/40 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-[1600px] mx-auto w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-mono font-bold text-sm shadow-sm group-hover:border-emerald-500/70 transition-colors">
+          &gt;_
+        </div>
+        <div>
+          <div class="font-bold tracking-tight text-white text-sm leading-none flex items-center gap-2">
+            CRUCIBLE
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700/70 font-normal">
+              {{.Version}}
+            </span>
           </div>
-          <span class="text-slate-50 font-bold tracking-tight text-lg">Go-Runner</span>
+          <div class="font-mono text-[10px] text-emerald-400 mt-0.5">
+            PROTOTYPE
+          </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <a href="/" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900/50">Dashboard</a>
-          <a href="/schedules" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900/50">Schedules</a>
-        </div>
-      </div>
+      </a>
+
+      <nav class="flex items-center gap-1.5 font-mono">
+        <a href="/" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 transition-colors">
+          Dashboard
+        </a>
+        <a href="/schedules" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 transition-colors">
+          Schedules
+        </a>
+      </nav>
     </div>
-  </nav>
+  </header>
 
   <!-- Main Content Container -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10 flex flex-col min-h-0">
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col min-h-0 gap-6">
 
-    <!-- Back to Dashboard and Metadata -->
-    <div class="space-y-4 shrink-0">
-      <div>
-        <a href="/" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-indigo-400 transition-colors group">
-          <span class="group-hover:-translate-x-0.5 transition-transform">←</span> Back to Dashboard
+    <!-- Run Header Card -->
+    <div class="rounded-xl bg-zinc-900/60 border border-zinc-800/80 p-5 shrink-0 space-y-3">
+      <div class="flex items-center justify-between gap-4">
+        <a href="/" class="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-400 hover:text-emerald-400 transition-colors group">
+          <span class="group-hover:-translate-x-0.5 transition-transform">&larr;</span>
+          <span>Back to Dashboard</span>
         </a>
+        <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-wider">CRUCIBLE PROTOTYPE / RUN INSPECTOR</span>
       </div>
 
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-extrabold tracking-tight text-white">Run Detail</h1>
-          <div class="flex flex-wrap items-center gap-2.5 mt-2">
-            <span class="font-mono text-sm text-slate-400 select-all" id="run-id-display">Loading…</span>
+          <h1 class="text-xl font-bold tracking-tight text-white">Run Detail</h1>
+          <div class="flex flex-wrap items-center gap-2.5 mt-1.5">
+            <span class="font-mono text-xs text-emerald-400 bg-zinc-950 border border-zinc-800 px-2.5 py-1 rounded-md select-all" id="run-id-display">Loading…</span>
             <span id="run-status-badge"></span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Stacked Layout: Jobs list on top, Terminal logs on bottom -->
-    <div class="flex-1 flex flex-col min-h-0 mt-6 gap-6">
+    <!-- Jobs Table Panel -->
+    <section class="bg-zinc-900/30 border border-zinc-800/80 rounded-xl overflow-hidden shrink-0">
+      <div class="p-4 border-b border-zinc-800/80 bg-zinc-900/50 flex items-center justify-between">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200">Jobs</span>
+        <span class="text-[11px] font-mono text-zinc-500">SELECT A JOB TO STREAM LOGS</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs text-left" id="jobs-table">
+          <thead>
+            <tr class="bg-zinc-950/60 border-b border-zinc-800/80 text-zinc-500 font-mono uppercase text-[10px] tracking-wider">
+              <th class="px-5 py-3">Group</th>
+              <th class="px-5 py-3">Job</th>
+              <th class="px-5 py-3">State</th>
+              <th class="px-5 py-3">Duration</th>
+              <th class="px-5 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="jobs-body" class="divide-y divide-zinc-800/50 font-mono">
+            <tr>
+              <td colspan="5" class="px-5 py-10 text-center text-zinc-500 italic">Loading jobs…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-      <!-- Top: Jobs Panel -->
-      <section class="space-y-3 shrink-0">
-        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Jobs</h2>
-        <div class="overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/20 backdrop-blur-sm shadow-xl">
-          <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-sm text-left" id="jobs-table">
-              <thead>
-                <tr class="bg-slate-900/40 border-b border-slate-800/80 text-slate-400 font-semibold text-xs uppercase tracking-wider">
-                  <th class="px-6 py-4">Group</th>
-                  <th class="px-6 py-4">Job</th>
-                  <th class="px-6 py-4">State</th>
-                  <th class="px-6 py-4">Duration</th>
-                  <th class="px-6 py-4"></th>
-                </tr>
-              </thead>
-              <tbody id="jobs-body" class="divide-y divide-slate-900/50">
-                <tr>
-                  <td colspan="5" class="px-6 py-12 text-center text-slate-500 italic">Loading jobs…</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- Bottom: Terminal Log Viewer -->
-      <section class="flex-1 flex flex-col min-h-0 space-y-3">
-        <div class="flex items-center justify-between shrink-0">
-          <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+    <!-- Terminal Log Viewer Panel (supports Full-Screen Overlay Mode) -->
+    <section
+      id="terminal-panel"
+      class="flex-1 flex flex-col min-h-[460px] bg-zinc-950 border border-zinc-800/80 rounded-xl overflow-hidden shadow-xl"
+    >
+      <!-- Terminal Chrome Header Bar -->
+      <div class="px-4 py-2.5 bg-zinc-900/70 border-b border-zinc-800/80 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold shrink-0">
+            &gt;_
+          </span>
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200 shrink-0">
             Log Output
-            <span class="text-indigo-400 font-mono font-medium text-xs normal-case" id="log-job-label"></span>
-          </h2>
-          <span class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20 animate-pulse tracking-wide" id="live-badge">
+          </span>
+          <span class="text-zinc-700 font-mono text-xs shrink-0">/</span>
+          <span class="text-emerald-400 font-mono text-xs font-medium truncate" id="log-job-label">
+            no job selected
+          </span>
+          <span class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 animate-pulse shrink-0" id="live-badge">
             ● LIVE
           </span>
         </div>
 
-        <!-- Terminal Panel Container -->
-        <div class="flex-1 bg-slate-950 border border-slate-850 rounded-2xl shadow-2xl p-2 flex flex-col relative overflow-hidden min-h-0" id="terminal-wrapper">
-          <div class="flex-1 w-full min-h-0" id="terminal-container"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="fullscreen-esc-hint" class="hidden text-[10px] font-mono text-zinc-500 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800">
+            ESC to exit
+          </span>
+          <button
+            type="button"
+            id="fullscreen-log-btn"
+            onclick="GoRunner.toggleFullscreenLog()"
+            title="Toggle full-screen log window"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono text-zinc-300 hover:text-emerald-400 bg-zinc-900 hover:bg-emerald-500/10 border border-zinc-800 hover:border-emerald-500/30 transition-colors cursor-pointer"
+          >
+            <!-- Expand Icon -->
+            <svg id="fullscreen-icon-expand" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
+            </svg>
+            <!-- Compress Icon -->
+            <svg id="fullscreen-icon-compress" class="w-3.5 h-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
+            </svg>
+            <span id="fullscreen-log-label">Full Screen</span>
+          </button>
         </div>
-      </section>
+      </div>
 
-    </div>
+      <!-- Terminal Panel Container -->
+      <div class="flex-1 bg-zinc-950 p-1.5 flex flex-col relative overflow-hidden min-h-0" id="terminal-wrapper">
+        <div class="flex-1 w-full min-h-[380px]" id="terminal-container"></div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- Footer -->
-  <footer class="mt-auto border-t border-slate-900/80 bg-slate-950/40 py-6 relative z-10">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-      <div>
-        &copy; 2026 The SourceVault Authors
-      </div>
-      <div class="flex items-center gap-1.5 font-semibold text-indigo-400/80">
-        <span>⚙</span> Go-Runner Service <span class="ml-1 text-slate-500">{{.Version}}</span>
-      </div>
-    </div>
+  <!-- Minimal Crucible Footer -->
+  <footer class="mt-auto border-t border-zinc-800/80 bg-zinc-950 py-5 text-center text-xs font-mono text-zinc-600">
+    Crucible Prototype {{.Version}} &bull; GotCode
   </footer>
 
   <script src="/static/app.js"></script>

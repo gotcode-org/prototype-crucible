@@ -2,19 +2,28 @@
 const GoRunner = (() => {
   // ── Helpers ─────────────────────────────────────────────────────────────
 
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function statusBadge(state) {
     const map = {
-      success:        ['bg-emerald-500/10 text-emerald-400 border border-emerald-500/20', '✓ success'],
-      failed:         ['bg-rose-500/10 text-rose-400 border border-rose-500/20', '✗ failed'],
-      failed_ignored: ['bg-amber-500/10 text-amber-400 border border-amber-500/20', '⚠ failed_ignored'],
-      running:        ['bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 animate-pulse', '⟳ running'],
-      waiting:        ['bg-slate-500/10 text-slate-400 border border-slate-500/20', '… waiting'],
-      skipped:        ['bg-amber-500/10 text-amber-400 border border-amber-500/20', '↷ skipped'],
-      disabled:       ['bg-slate-800 text-slate-500 border border-slate-700/50', '— disabled'],
-      cancelled:      ['bg-rose-950/40 text-rose-300 border border-rose-900/30', '⊘ cancelled'],
+      success:        ['bg-emerald-500/10 text-emerald-400 border border-emerald-500/30', '✓ success'],
+      failed:         ['bg-rose-500/10 text-rose-400 border border-rose-500/30', '✗ failed'],
+      failed_ignored: ['bg-amber-500/10 text-amber-400 border border-amber-500/30', '⚠ failed_ignored'],
+      running:        ['bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 animate-pulse', '⟳ running'],
+      waiting:        ['bg-zinc-800/80 text-zinc-400 border border-zinc-700/70', '… waiting'],
+      skipped:        ['bg-amber-500/10 text-amber-400 border border-amber-500/30', '↷ skipped'],
+      disabled:       ['bg-zinc-900 text-zinc-500 border border-zinc-800', '— disabled'],
+      cancelled:      ['bg-rose-500/10 text-rose-300 border border-rose-500/20', '⊘ cancelled'],
     };
-    const [cls, label] = map[state] || ['bg-slate-500/10 text-slate-400 border border-slate-500/20', state];
-    return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold capitalize tracking-wide transition-all ${cls}">${label}</span>`;
+    const [cls, label] = map[state] || ['bg-zinc-800/80 text-zinc-400 border border-zinc-700/70', escapeHtml(state)];
+    return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wide ${cls}">${label}</span>`;
   }
 
   function fmtTime(isoStr) {
@@ -31,18 +40,18 @@ const GoRunner = (() => {
     if (isNaN(startTime) || isNaN(endTime)) return '–';
     const ms = endTime - startTime;
     if (ms < 1000) return `${ms}ms`;
-    if (ms < 60000) return `${(ms/1000).toFixed(1)}s`;
-    return `${(ms/60000).toFixed(1)}m`;
+    if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
+    return `${(ms / 60000).toFixed(1)}m`;
   }
 
   function fmtMs(ms) {
     if (!ms) return '–';
     if (ms < 1000) return `${ms}ms`;
-    return `${(ms/1000).toFixed(2)}s`;
+    return `${(ms / 1000).toFixed(2)}s`;
   }
 
   function triggerLabel(type) {
-    return { 0: 'ad-hoc', 1: 'one-time', 2: 'recurring' }[type] || type;
+    return { 0: 'ad-hoc', 1: 'one-time', 2: 'recurring' }[type] || escapeHtml(type);
   }
 
   async function apiFetch(url) {
@@ -95,7 +104,7 @@ const GoRunner = (() => {
 
       const tbody = document.getElementById('runs-body');
       if (!runs.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-500 italic">No runs yet</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="px-5 py-10 text-center text-zinc-500 italic">No runs yet</td></tr>';
         updatePaginationUI();
         return;
       }
@@ -106,18 +115,19 @@ const GoRunner = (() => {
         const status = r.status || 'waiting';
         const startedAt = r.startedAt || r.started_at;
         const finishedAt = r.finishedAt || r.finished_at;
-        const displayId = runId || '–';
+        const displayId = escapeHtml(runId || '–');
+        const safeConfig = escapeHtml(configPath);
 
         return `
-          <tr class="border-b border-slate-900 hover:bg-slate-900/30 transition-colors">
-            <td class="px-6 py-4 font-mono text-indigo-400">${displayId}</td>
-            <td class="px-6 py-4 font-mono text-slate-300 max-w-xs truncate" title="${configPath}">${configPath}</td>
-            <td class="px-6 py-4">${statusBadge(status)}</td>
-            <td class="px-6 py-4 text-slate-400">${fmtTime(startedAt)}</td>
-            <td class="px-6 py-4 text-slate-300 font-medium">${fmtDuration(startedAt, finishedAt)}</td>
-            <td class="px-6 py-4 text-right">
-              <a href="/runs/${runId}" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors group">
-                View <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+          <tr class="hover:bg-zinc-800/30 transition-colors">
+            <td class="px-5 py-3 text-emerald-400 font-semibold">${displayId}</td>
+            <td class="px-5 py-3 text-zinc-300 max-w-xs truncate" title="${safeConfig}">${safeConfig}</td>
+            <td class="px-5 py-3">${statusBadge(status)}</td>
+            <td class="px-5 py-3 text-zinc-400">${fmtTime(startedAt)}</td>
+            <td class="px-5 py-3 text-zinc-200 font-medium">${fmtDuration(startedAt, finishedAt)}</td>
+            <td class="px-5 py-3 text-right">
+              <a href="/runs/${encodeURIComponent(runId)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition-colors group">
+                View <span class="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
               </a>
             </td>
           </tr>
@@ -125,7 +135,7 @@ const GoRunner = (() => {
       }).join('');
 
       // Update stats
-      const running = runs.filter(r => (r.status || r.status) === 'running').length;
+      const running = runs.filter(r => r.status === 'running').length;
       const today = runs.filter(r => {
         const startedAt = r.startedAt || r.started_at;
         if (!startedAt) return false;
@@ -137,11 +147,11 @@ const GoRunner = (() => {
       if (runningEl) {
         runningEl.textContent = running;
         if (running > 0) {
-          runningEl.classList.add('text-indigo-400');
-          runningEl.classList.remove('text-slate-100');
+          runningEl.classList.add('text-cyan-400');
+          runningEl.classList.remove('text-zinc-100');
         } else {
-          runningEl.classList.remove('text-indigo-400');
-          runningEl.classList.add('text-slate-100');
+          runningEl.classList.remove('text-cyan-400');
+          runningEl.classList.add('text-zinc-100');
         }
       }
 
@@ -291,23 +301,23 @@ const GoRunner = (() => {
       const tbody = document.getElementById('schedules-body');
       if (!tbody) return;
       if (!schedules.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-500 italic">No schedules configured</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-10 text-center text-zinc-500 italic">No schedules configured</td></tr>';
         return;
       }
       tbody.innerHTML = schedules.map(s => {
-        const name = s.name || '';
+        const name = escapeHtml(s.name || '');
         const triggerType = s.triggerType !== undefined ? s.triggerType : s.trigger_type;
-        const configPath = s.configPath || s.config_path || '–';
+        const configPath = escapeHtml(s.configPath || s.config_path || '–');
         const nextRun = s.nextRun || s.next_run;
         const enabled = s.enabled;
 
         return `
-          <tr class="border-b border-slate-900 hover:bg-slate-900/30 transition-colors">
-            <td class="px-6 py-4 font-semibold text-slate-200">${name}</td>
-            <td class="px-6 py-4 text-slate-400 capitalize">${triggerLabel(triggerType)}</td>
-            <td class="px-6 py-4 font-mono text-slate-400 max-w-xs truncate" title="${configPath}">${configPath}</td>
-            <td class="px-6 py-4 text-slate-300 font-medium">${nextRun ? fmtTime(nextRun) : '–'}</td>
-            <td class="px-6 py-4">${togglePill(enabled)}</td>
+          <tr class="hover:bg-zinc-800/30 transition-colors">
+            <td class="px-5 py-3 font-semibold text-zinc-200">${name}</td>
+            <td class="px-5 py-3 text-zinc-400 uppercase text-[11px]">${triggerLabel(triggerType)}</td>
+            <td class="px-5 py-3 text-zinc-400 max-w-xs truncate" title="${configPath}">${configPath}</td>
+            <td class="px-5 py-3 text-zinc-300 font-medium">${nextRun ? fmtTime(nextRun) : '–'}</td>
+            <td class="px-5 py-3">${togglePill(enabled)}</td>
           </tr>
         `;
       }).join('');
@@ -319,13 +329,13 @@ const GoRunner = (() => {
   function togglePill(enabled) {
     if (enabled) {
       return `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Enabled
         </span>
       `;
     }
     return `
-      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-500 border border-slate-700/50">
+      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-zinc-900 text-zinc-500 border border-zinc-800">
         Disabled
       </span>
     `;
@@ -345,26 +355,26 @@ const GoRunner = (() => {
       const tbody = document.getElementById('schedules-body');
       if (!tbody) return;
       if (!schedules.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-500 italic">No schedules configured</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="px-5 py-10 text-center text-zinc-500 italic">No schedules configured</td></tr>';
         return;
       }
       tbody.innerHTML = schedules.map(s => {
-        const name = s.name || '';
+        const name = escapeHtml(s.name || '');
         const triggerType = s.triggerType !== undefined ? s.triggerType : s.trigger_type;
-        const configPath = s.configPath || s.config_path || '–';
+        const configPath = escapeHtml(s.configPath || s.config_path || '–');
         const cronExpr = s.cronExpr || s.cron_expr;
         const runAt = s.runAt || s.run_at;
         const nextRun = s.nextRun || s.next_run;
         const enabled = s.enabled;
 
         return `
-          <tr class="border-b border-slate-900 hover:bg-slate-900/30 transition-colors">
-            <td class="px-6 py-4 font-semibold text-slate-200">${name}</td>
-            <td class="px-6 py-4 text-slate-400 capitalize">${triggerLabel(triggerType)}</td>
-            <td class="px-6 py-4 font-mono text-slate-400 max-w-xs truncate" title="${configPath}">${configPath}</td>
-            <td class="px-6 py-4 font-mono text-indigo-400 text-xs">${cronExpr || (runAt ? fmtTime(runAt) : '–')}</td>
-            <td class="px-6 py-4 text-slate-300 font-medium">${nextRun ? fmtTime(nextRun) : '–'}</td>
-            <td class="px-6 py-4">${togglePill(enabled)}</td>
+          <tr class="hover:bg-zinc-800/30 transition-colors">
+            <td class="px-5 py-3 font-semibold text-zinc-200">${name}</td>
+            <td class="px-5 py-3 text-zinc-400 uppercase text-[11px]">${triggerLabel(triggerType)}</td>
+            <td class="px-5 py-3 text-zinc-400 max-w-xs truncate" title="${configPath}">${configPath}</td>
+            <td class="px-5 py-3 text-cyan-400 text-xs">${cronExpr ? escapeHtml(cronExpr) : (runAt ? fmtTime(runAt) : '–')}</td>
+            <td class="px-5 py-3 text-zinc-300 font-medium">${nextRun ? fmtTime(nextRun) : '–'}</td>
+            <td class="px-5 py-3">${togglePill(enabled)}</td>
           </tr>
         `;
       }).join('');
@@ -373,38 +383,126 @@ const GoRunner = (() => {
     }
   }
 
-  // ── Run Detail ──────────────────────────────────────────────────────────
+  // ── Run Detail & Full-Screen Log Window ────────────────────────────────
 
   let term = null;
   let fitAddon = null;
   let currentJobSource = null;
+  let currentJobName = null;
+  let isFullscreenLog = false;
+
+  function safeFitTerminal() {
+    if (!fitAddon) return;
+    requestAnimationFrame(() => {
+      try {
+        fitAddon.fit();
+      } catch (_) {
+        // Ignore fit calls while container is transitioning
+      }
+    });
+  }
+
+  function setFullscreenLog(enabled) {
+    const panel = document.getElementById('terminal-panel');
+    if (!panel) return;
+
+    isFullscreenLog = Boolean(enabled);
+    const label = document.getElementById('fullscreen-log-label');
+    const iconExpand = document.getElementById('fullscreen-icon-expand');
+    const iconCompress = document.getElementById('fullscreen-icon-compress');
+    const escHint = document.getElementById('fullscreen-esc-hint');
+
+    if (isFullscreenLog) {
+      panel.classList.add('terminal-fullscreen');
+      document.body.classList.add('overflow-hidden');
+      if (label) label.textContent = 'Exit Full Screen';
+      if (iconExpand) iconExpand.classList.add('hidden');
+      if (iconCompress) iconCompress.classList.remove('hidden');
+      if (escHint) escHint.classList.remove('hidden');
+    } else {
+      panel.classList.remove('terminal-fullscreen');
+      document.body.classList.remove('overflow-hidden');
+      if (label) label.textContent = 'Full Screen';
+      if (iconExpand) iconExpand.classList.remove('hidden');
+      if (iconCompress) iconCompress.classList.add('hidden');
+      if (escHint) escHint.classList.add('hidden');
+    }
+
+    safeFitTerminal();
+  }
+
+  function toggleFullscreenLog() {
+    setFullscreenLog(!isFullscreenLog);
+  }
+
+  function highlightActiveJobRow(jobName) {
+    const tbody = document.getElementById('jobs-body');
+    if (!tbody) return;
+    tbody.querySelectorAll('tr').forEach(tr => {
+      tr.classList.remove('bg-emerald-500/5');
+    });
+    if (!jobName) return;
+    const safeDOMId = jobName.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const activeRow = document.getElementById(`job-row-${safeDOMId}`);
+    if (activeRow) {
+      activeRow.classList.add('bg-emerald-500/5');
+    }
+  }
 
   function initRunDetail(runID) {
-    // Initialize xterm.js terminal
+    // Initialize xterm.js terminal with Crucible zinc/emerald theme
     term = new Terminal({
       convertEol: true,
       scrollback: 9999999, // unlimited scrollback
       fontFamily: '"JetBrains Mono", "Fira Code", monospace',
       fontSize: 13,
       theme: {
-        background: '#020617', // Slate 950
-        foreground: '#f8fafc', // Slate 50
-        cursor:     '#6366f1', // Indigo 500
-        selectionBackground: 'rgba(99, 102, 241, 0.3)',
-        black:   '#020617', red:     '#f43f5e',
-        green:   '#10b981', yellow:  '#f59e0b',
-        blue:    '#6366f1', magenta: '#d946ef',
-        cyan:    '#06b6d4', white:   '#f8fafc',
-        brightBlack: '#475569',
+        background: '#09090b', // Zinc 950
+        foreground: '#f4f4f5', // Zinc 100
+        cursor:     '#34d399', // Emerald 400
+        selectionBackground: 'rgba(16, 185, 129, 0.28)',
+        black:   '#09090b', red:     '#fb7185',
+        green:   '#34d399', yellow:  '#fbbf24',
+        blue:    '#22d3ee', magenta: '#c084fc',
+        cyan:    '#22d3ee', white:   '#f4f4f5',
+        brightBlack: '#52525b',
       },
     });
     fitAddon = new FitAddon.FitAddon();
     term.loadAddon(fitAddon);
-    term.open(document.getElementById('terminal-container'));
-    fitAddon.fit();
-    window.addEventListener('resize', () => fitAddon.fit());
 
-    term.writeln('\x1b[2m  Select a job to view its output\x1b[0m');
+    const container = document.getElementById('terminal-container');
+    term.open(container);
+    safeFitTerminal();
+
+    window.addEventListener('resize', safeFitTerminal);
+    if (typeof ResizeObserver !== 'undefined' && container) {
+      const ro = new ResizeObserver(safeFitTerminal);
+      ro.observe(container);
+    }
+
+    // Delegated click handler for Logs buttons (safe for any job name characters)
+    const jobsBody = document.getElementById('jobs-body');
+    if (jobsBody) {
+      jobsBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="open-log"]');
+        if (!btn) return;
+        const rID = btn.getAttribute('data-run-id');
+        const jName = btn.getAttribute('data-job-name');
+        if (rID && jName) {
+          openJobLog(rID, jName);
+        }
+      });
+    }
+
+    // ESC exits full-screen log mode
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isFullscreenLog) {
+        setFullscreenLog(false);
+      }
+    });
+
+    term.writeln('\x1b[2m  Select a job above to stream its output\x1b[0m');
 
     // Load run metadata and set up job state watch
     loadRunDetail(runID);
@@ -413,51 +511,79 @@ const GoRunner = (() => {
 
   async function loadRunDetail(runID) {
     try {
-      const run = await apiFetch(`/api/runs/${runID}`);
+      const run = await apiFetch(`/api/runs/${encodeURIComponent(runID)}`);
       document.getElementById('run-id-display').textContent = runID;
       const badge = document.getElementById('run-status-badge');
       if (badge) badge.innerHTML = statusBadge(run.status || 'waiting');
 
       renderJobsTable(run.jobs || [], runID);
-
-      // Check if an HTML report exists for each job on the server using UUID sharding (e.g. /reports/ab/cd/uuid_job.html)
-      const shard = runID.length >= 4 ? `${runID.substring(0, 2)}/${runID.substring(2, 4)}` : '';
-      const jobsList = run.jobs || [];
-      jobsList.forEach(j => {
-        const jobName = j.jobName || j.job_name || 'unnamed';
-        const jobSlug = jobName.replaceAll(' ', '_');
-        const reportPath = shard ? `/reports/${shard}/${runID}_${jobSlug}.html` : `/reports/${runID}_${jobSlug}.html`;
-        
-        fetch(reportPath, { method: 'HEAD' })
-          .then(res => {
-            if (res.ok) {
-              const safeDOMId = jobName.replace(/[^a-zA-Z0-9_-]/g, '_');
-              const tr = document.getElementById(`job-row-${safeDOMId}`);
-              if (tr) {
-                const td = tr.querySelector('td:last-child');
-                if (td && !td.querySelector('.report-btn')) {
-                  td.insertAdjacentHTML('beforeend', `
-                    <a href="${reportPath}" target="_blank" title="View HTML Report" class="report-btn ml-2 inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-lg shadow-indigo-600/20 transition-all active:scale-[0.98]">
-                      📊 Report
-                    </a>
-                  `);
-                }
-              }
-            }
-          })
-          .catch(err => console.log(`Report check failed for ${jobName}:`, err));
-      });
+      checkJobReports(run.jobs || [], runID);
+      if (currentJobName) {
+        highlightActiveJobRow(currentJobName);
+      }
     } catch (e) {
       document.getElementById('run-id-display').textContent = 'Error loading run';
       console.error(e);
     }
   }
 
+  function checkJobReports(jobsList, runID) {
+    // Check if an HTML report exists for each job on the server using UUID sharding (e.g. /reports/ab/cd/uuid_job.html)
+    const shard = runID.length >= 4 ? `${runID.substring(0, 2)}/${runID.substring(2, 4)}` : '';
+    jobsList.forEach(j => {
+      const jobName = j.jobName || j.job_name || 'unnamed';
+      const jobSlug = jobName.replaceAll(' ', '_');
+      const reportPath = shard
+        ? `/reports/${shard}/${encodeURIComponent(runID)}_${encodeURIComponent(jobSlug)}.html`
+        : `/reports/${encodeURIComponent(runID)}_${encodeURIComponent(jobSlug)}.html`;
+
+      fetch(reportPath, { method: 'HEAD' })
+        .then(res => {
+          if (res.ok) {
+            const safeDOMId = jobName.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const tr = document.getElementById(`job-row-${safeDOMId}`);
+            if (tr) {
+              const td = tr.querySelector('td:last-child');
+              if (td && !td.querySelector('.report-btn')) {
+                td.insertAdjacentHTML('beforeend', `
+                  <a href="${reportPath}" target="_blank" title="View HTML Report" class="report-btn ml-2 inline-flex items-center justify-center px-2.5 py-1 text-[11px] font-mono font-semibold rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 transition-colors">
+                    Report &rarr;
+                  </a>
+                `);
+              }
+            }
+          }
+        })
+        .catch(err => console.log(`Report check failed for ${jobName}:`, err));
+    });
+  }
+
+  function renderJobRowCells(runID, groupName, jobName, state, durationMs, reportBtnHtml = '') {
+    return `
+      <td class="px-5 py-3 text-zinc-400 uppercase text-[11px] tracking-wider">${escapeHtml(groupName)}</td>
+      <td class="px-5 py-3 text-zinc-200 font-semibold">${escapeHtml(jobName)}</td>
+      <td class="px-5 py-3">${statusBadge(state)}</td>
+      <td class="px-5 py-3 text-zinc-300 text-xs">${fmtMs(durationMs)}</td>
+      <td class="px-5 py-3 text-right whitespace-nowrap">
+        <button
+          type="button"
+          data-action="open-log"
+          data-run-id="${escapeHtml(runID)}"
+          data-job-name="${escapeHtml(jobName)}"
+          class="inline-flex items-center justify-center px-2.5 py-1 text-[11px] font-mono font-semibold rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-colors cursor-pointer"
+        >
+          &gt;_ Logs
+        </button>
+        ${reportBtnHtml}
+      </td>
+    `;
+  }
+
   function renderJobsTable(jobs, runID) {
     const tbody = document.getElementById('jobs-body');
     if (!tbody) return;
     if (!jobs.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-500 italic">No jobs yet</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-10 text-center text-zinc-500 italic">No jobs yet</td></tr>';
       return;
     }
     tbody.innerHTML = jobs.map(j => {
@@ -469,16 +595,8 @@ const GoRunner = (() => {
       const safeDOMId = jobName.replace(/[^a-zA-Z0-9_-]/g, '_');
 
       return `
-        <tr id="job-row-${safeDOMId}" class="border-b border-slate-900 hover:bg-slate-900/30 transition-colors">
-          <td class="px-6 py-4 text-slate-400 font-medium text-xs uppercase tracking-wider">${groupName}</td>
-          <td class="px-6 py-4 text-slate-200 font-semibold">${jobName}</td>
-          <td class="px-6 py-4">${statusBadge(state)}</td>
-          <td class="px-6 py-4 text-slate-300 font-mono text-xs">${fmtMs(durationMs)}</td>
-          <td class="px-6 py-4 text-right">
-            <button class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/15 transition-all active:scale-[0.98]" onclick="GoRunner.openJobLog('${runID}','${jobName}')">
-              Logs
-            </button>
-          </td>
+        <tr id="job-row-${safeDOMId}" class="hover:bg-zinc-800/30 transition-colors">
+          ${renderJobRowCells(runID, groupName, jobName, state, durationMs)}
         </tr>
       `;
     }).join('');
@@ -491,15 +609,18 @@ const GoRunner = (() => {
       currentJobSource = null;
     }
 
+    currentJobName = jobName;
+    highlightActiveJobRow(jobName);
+
     term.clear();
-    term.writeln(`\x1b[1;34m=== ${jobName} ===\x1b[0m`);
+    term.writeln(`\x1b[1;32m=== ${jobName} ===\x1b[0m`);
     term.writeln('');
 
     const label = document.getElementById('log-job-label');
     if (label) label.textContent = jobName;
     const liveBadge = document.getElementById('live-badge');
 
-    const url = `/api/logs/${runID}/${encodeURIComponent(jobName)}`;
+    const url = `/api/logs/${encodeURIComponent(runID)}/${encodeURIComponent(jobName)}`;
     const source = new EventSource(url);
     currentJobSource = source;
 
@@ -529,11 +650,11 @@ const GoRunner = (() => {
       currentJobSource = null;
     });
 
-    fitAddon.fit();
+    safeFitTerminal();
   }
 
   function watchRunEvents(runID) {
-    const source = new EventSource(`/api/events/${runID}`);
+    const source = new EventSource(`/api/events/${encodeURIComponent(runID)}`);
 
     source.addEventListener('job', (e) => {
       const evt = JSON.parse(e.data);
@@ -553,24 +674,17 @@ const GoRunner = (() => {
         if (tbody.querySelector('.loading') || tbody.innerHTML.includes('italic')) tbody.innerHTML = '';
         row = document.createElement('tr');
         row.id = rowID;
-        row.className = 'border-b border-slate-900 hover:bg-slate-900/30 transition-colors';
+        row.className = 'hover:bg-zinc-800/30 transition-colors';
         tbody.appendChild(row);
       }
       const existingBtn = row.querySelector('.report-btn');
       const reportBtnHtml = existingBtn ? existingBtn.outerHTML : '';
 
-      row.innerHTML = `
-        <td class="px-6 py-4 text-slate-400 font-medium text-xs uppercase tracking-wider">${groupName}</td>
-        <td class="px-6 py-4 text-slate-200 font-semibold">${jobName}</td>
-        <td class="px-6 py-4">${statusBadge(state)}</td>
-        <td class="px-6 py-4 text-slate-300 font-mono text-xs">${fmtMs(durationMs)}</td>
-        <td class="px-6 py-4 text-right">
-          <button class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/15 transition-all active:scale-[0.98]" onclick="GoRunner.openJobLog('${runID}','${jobName}')">
-            Logs
-          </button>
-          ${reportBtnHtml}
-        </td>
-      `;
+      row.innerHTML = renderJobRowCells(runID, groupName, jobName, state, durationMs, reportBtnHtml);
+      if (currentJobName === jobName) {
+        row.classList.add('bg-emerald-500/5');
+      }
+
       // Update overall run status badge
       if (state === 'failed') {
         const badge = document.getElementById('run-status-badge');
@@ -579,9 +693,18 @@ const GoRunner = (() => {
     });
 
     source.addEventListener('close', () => {
-      const badge = document.getElementById('run-status-badge');
-      if (badge) badge.innerHTML = statusBadge('success');
       source.close();
+      // Refresh final status & HTML report links from server
+      apiFetch(`/api/runs/${encodeURIComponent(runID)}`)
+        .then(run => {
+          const badge = document.getElementById('run-status-badge');
+          if (badge) badge.innerHTML = statusBadge(run.status || 'success');
+          checkJobReports(run.jobs || [], runID);
+        })
+        .catch(() => {
+          const badge = document.getElementById('run-status-badge');
+          if (badge) badge.innerHTML = statusBadge('success');
+        });
     });
   }
 
@@ -591,6 +714,7 @@ const GoRunner = (() => {
     initRunDetail,
     initSchedules,
     openJobLog,
+    toggleFullscreenLog,
     applyJobFilter,
     applyClusterFilter,
     applyDateFilter,

@@ -1,119 +1,111 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en" class="h-full dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schedules — Go-Runner</title>
-  <!-- Tailwind Play CDN -->
+  <title>Schedules — Crucible Prototype</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Custom Tailwind Configuration -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
           },
         },
       },
     }
   </script>
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #020617; /* Slate 950 */
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b; /* Slate 800 */
-      border-radius: 99px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155; /* Slate 700 */
-    }
-  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-full flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<body class="bg-zinc-950 text-zinc-100 min-h-full flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Glowing Background Orbs -->
-  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-    <div class="absolute -top-40 -left-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-[128px]"></div>
-    <div class="absolute top-1/2 -right-40 w-96 h-96 bg-purple-500/5 rounded-full blur-[128px]"></div>
-  </div>
-
-  <!-- Navigation Bar -->
-  <nav class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/70 border-b border-slate-900/80">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        <div class="flex items-center gap-3">
-          <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 shadow-lg shadow-indigo-500/20">
-            <span class="text-white font-bold text-lg">⚙</span>
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-zinc-800/80 bg-zinc-900/40 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-[1600px] mx-auto w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-mono font-bold text-sm shadow-sm group-hover:border-emerald-500/70 transition-colors">
+          &gt;_
+        </div>
+        <div>
+          <div class="font-bold tracking-tight text-white text-sm leading-none flex items-center gap-2">
+            CRUCIBLE
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700/70 font-normal">
+              {{.Version}}
+            </span>
           </div>
-          <span class="text-slate-50 font-bold tracking-tight text-lg">Go-Runner</span>
+          <div class="font-mono text-[10px] text-emerald-400 mt-0.5">
+            PROTOTYPE
+          </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <a href="/" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900/50">Dashboard</a>
-          <a href="/schedules" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Schedules</a>
-        </div>
-      </div>
+      </a>
+
+      <nav class="flex items-center gap-1.5 font-mono">
+        <a href="/" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 transition-colors">
+          Dashboard
+        </a>
+        <a href="/schedules" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>Schedules</span>
+        </a>
+      </nav>
     </div>
-  </nav>
+  </header>
 
   <!-- Main Content Container -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10 space-y-6">
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
-    <!-- Page Header -->
-    <div>
-      <h1 class="text-3xl font-extrabold tracking-tight text-white">Schedules</h1>
-      <p class="text-slate-400 text-sm mt-1">View all configured job schedules, their triggers, and upcoming runs.</p>
+    <!-- Page Header Banner -->
+    <div class="rounded-xl bg-zinc-900/60 border border-zinc-800/80 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-emerald-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>CRUCIBLE PROTOTYPE / SCHEDULES</span>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-white mt-1">Schedules</h1>
+        <p class="text-xs text-zinc-400 mt-1">View all configured job schedules, their triggers, and upcoming runs.</p>
+      </div>
+      <div class="flex items-center gap-2 px-2.5 py-1 rounded-md bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-zinc-400 self-start sm:self-center">
+        <span class="text-cyan-400">CRON &amp; ONE-TIME</span>
+      </div>
     </div>
 
-    <!-- Schedules Table -->
-    <section>
-      <div class="overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/20 backdrop-blur-sm shadow-xl">
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-sm text-left" id="schedules-table">
-            <thead>
-              <tr class="bg-slate-900/40 border-b border-slate-800/80 text-slate-400 font-semibold text-xs uppercase tracking-wider">
-                <th class="px-6 py-4">Name</th>
-                <th class="px-6 py-4">Type</th>
-                <th class="px-6 py-4">Config</th>
-                <th class="px-6 py-4">Expression</th>
-                <th class="px-6 py-4">Next Run</th>
-                <th class="px-6 py-4">Enabled</th>
-              </tr>
-            </thead>
-            <tbody id="schedules-body" class="divide-y divide-slate-900/50">
-              <tr>
-                <td colspan="6" class="px-6 py-12 text-center text-slate-500 italic">Loading schedules…</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+    <!-- Schedules Table Card -->
+    <section class="bg-zinc-900/30 border border-zinc-800/80 rounded-xl overflow-hidden">
+      <div class="p-4 border-b border-zinc-800/80 bg-zinc-900/50 flex items-center justify-between">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200">Configured Schedules</span>
+        <span class="text-[11px] font-mono text-zinc-500">AUTO-REFRESH 10S</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs text-left" id="schedules-table">
+          <thead>
+            <tr class="bg-zinc-950/60 border-b border-zinc-800/80 text-zinc-500 font-mono uppercase text-[10px] tracking-wider">
+              <th class="px-5 py-3">Name</th>
+              <th class="px-5 py-3">Type</th>
+              <th class="px-5 py-3">Config</th>
+              <th class="px-5 py-3">Expression</th>
+              <th class="px-5 py-3">Next Run</th>
+              <th class="px-5 py-3">Enabled</th>
+            </tr>
+          </thead>
+          <tbody id="schedules-body" class="divide-y divide-zinc-800/50 font-mono">
+            <tr>
+              <td colspan="6" class="px-5 py-10 text-center text-zinc-500 italic">Loading schedules…</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
   </main>
 
-  <!-- Footer -->
-  <footer class="mt-auto border-t border-slate-900/80 bg-slate-950/40 py-6 relative z-10">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-      <div>
-        &copy; 2026 The SourceVault Authors
-      </div>
-      <div class="flex items-center gap-1.5 font-semibold text-indigo-400/80">
-        <span>⚙</span> Go-Runner Service <span class="ml-1 text-slate-500">{{.Version}}</span>
-      </div>
-    </div>
+  <!-- Minimal Crucible Footer -->
+  <footer class="mt-auto border-t border-zinc-800/80 bg-zinc-950 py-5 text-center text-xs font-mono text-zinc-600">
+    Crucible Prototype {{.Version}} &bull; GotCode
   </footer>
 
   <script src="/static/app.js"></script>
