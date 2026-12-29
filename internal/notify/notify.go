@@ -110,55 +110,73 @@ var emailTmpl = template.Must(template.New("email").Parse(`<!DOCTYPE html>
 @media only screen and (max-width:600px){.container{width:100% !important}.content{padding:16px !important}.header,.footer{padding:16px !important}}
 </style>
 </head>
-<body style="margin:0;padding:0;background:#f4f4f4;font-family:Arial,sans-serif">
-<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f4f4">
-<tr><td align="center" style="padding:20px 16px">
-  <table class="container" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff">
+<body style="margin:0;padding:0;background:#09090b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#f4f4f5">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#09090b">
+<tr><td align="center" style="padding:24px 16px">
+  <table class="container" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#18181b" style="border:1px solid #27272a">
 
     <!-- Header -->
-    <tr><td align="center" bgcolor="#1a365d" style="padding:24px 32px">
-      <h1 style="margin:0;font-size:36px;color:#ffffff;font-family:Arial,sans-serif;line-height:1">⚙</h1>
-      <p style="margin:4px 0 0 0;font-size:12px;color:#a0c4e8;font-family:Arial,sans-serif;text-transform:uppercase;letter-spacing:2px">go-runner</p>
+    <tr><td class="header" bgcolor="#111114" style="padding:20px 28px;border-bottom:1px solid #27272a">
+      <table width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td width="38" valign="middle">
+            <table cellpadding="0" cellspacing="0" border="0"><tr>
+              <td align="center" valign="middle" width="32" height="32" bgcolor="#064e3b" style="border:1px solid #10b981;color:#34d399;font-family:Menlo,Consolas,monospace;font-size:13px;font-weight:700;line-height:32px">&gt;_</td>
+            </tr></table>
+          </td>
+          <td valign="middle" style="padding-left:10px">
+            <div style="font-size:15px;font-weight:700;letter-spacing:1px;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif">CRUCIBLE</div>
+            <div style="font-size:10px;color:#34d399;font-family:Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;margin-top:2px">AUTOMATION PLATFORM</div>
+          </td>
+          {{if .Status}}
+          <td align="right" valign="middle">
+            <table cellpadding="0" cellspacing="0" border="0"><tr>
+              <td bgcolor="{{.Color}}" style="padding:4px 10px;font-family:Menlo,Consolas,monospace;font-size:11px;font-weight:700;color:#ffffff;text-transform:uppercase;letter-spacing:1px">{{.Status}}</td>
+            </tr></table>
+          </td>
+          {{end}}
+        </tr>
+      </table>
     </td></tr>
 
     <!-- Body -->
-    <tr><td bgcolor="#ffffff" class="content" style="padding:32px">
+    <tr><td bgcolor="#18181b" class="content" style="padding:28px">
 
-      <h2 style="margin:0 0 20px 0;font-size:18px;color:#1a365d;font-family:Arial,sans-serif">{{.Title}}</h2>
+      <h2 style="margin:0 0 20px 0;font-size:18px;font-weight:700;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif">{{.Title}}</h2>
 
-      <table width="100%" cellpadding="0" cellspacing="0" border="0">
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #27272a">
         {{if .TaskName}}
-        <tr><td bgcolor="#edf2f7" width="80" style="padding:8px 12px;color:#1a365d;font-size:14px;font-weight:600;border-bottom:1px solid #cbd5e0">Task</td>
-            <td style="padding:8px 12px;color:#2d3748;font-size:14px;border-bottom:1px solid #cbd5e0">{{.TaskName}}</td></tr>{{end}}
+        <tr><td bgcolor="#111114" width="96" style="padding:10px 14px;color:#a1a1aa;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;font-family:Menlo,Consolas,monospace;border-bottom:1px solid #27272a">Task</td>
+            <td bgcolor="#18181b" style="padding:10px 14px;color:#f4f4f5;font-size:13px;font-weight:600;border-bottom:1px solid #27272a">{{.TaskName}}</td></tr>{{end}}
         {{if .JobName}}
-        <tr><td bgcolor="#edf2f7" style="padding:8px 12px;color:#1a365d;font-size:14px;font-weight:600;border-bottom:1px solid #cbd5e0">Job</td>
-            <td style="padding:8px 12px;color:#2d3748;font-size:14px;border-bottom:1px solid #cbd5e0">{{.JobName}}</td></tr>{{end}}
+        <tr><td bgcolor="#111114" width="96" style="padding:10px 14px;color:#a1a1aa;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;font-family:Menlo,Consolas,monospace;border-bottom:1px solid #27272a">Job</td>
+            <td bgcolor="#18181b" style="padding:10px 14px;color:#f4f4f5;font-size:13px;font-weight:600;border-bottom:1px solid #27272a">{{.JobName}}</td></tr>{{end}}
         {{if .GroupName}}
-        <tr><td bgcolor="#edf2f7" style="padding:8px 12px;color:#1a365d;font-size:14px;font-weight:600;border-bottom:1px solid #cbd5e0">Group</td>
-            <td style="padding:8px 12px;color:#2d3748;font-size:14px;border-bottom:1px solid #cbd5e0">{{.GroupName}}</td></tr>{{end}}
+        <tr><td bgcolor="#111114" width="96" style="padding:10px 14px;color:#a1a1aa;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;font-family:Menlo,Consolas,monospace;border-bottom:1px solid #27272a">Group</td>
+            <td bgcolor="#18181b" style="padding:10px 14px;color:#a1a1aa;font-size:12px;text-transform:uppercase;font-family:Menlo,Consolas,monospace;border-bottom:1px solid #27272a">{{.GroupName}}</td></tr>{{end}}
         {{if .Status}}
-        <tr><td bgcolor="#edf2f7" style="padding:8px 12px;color:#1a365d;font-size:14px;font-weight:600;border-bottom:1px solid #cbd5e0">Status</td>
-            <td style="padding:8px 12px;font-size:14px;border-bottom:1px solid #cbd5e0"><table cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="{{.Color}}" style="padding:2px 10px;font-weight:600;font-size:12px;color:#ffffff;line-height:16px">{{.Status}}</td></tr></table></td></tr>{{end}}
+        <tr><td bgcolor="#111114" width="96" style="padding:10px 14px;color:#a1a1aa;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;font-family:Menlo,Consolas,monospace;border-bottom:1px solid #27272a">Status</td>
+            <td bgcolor="#18181b" style="padding:10px 14px;font-size:12px;border-bottom:1px solid #27272a"><table cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="{{.Color}}" style="padding:2px 8px;font-family:Menlo,Consolas,monospace;font-weight:700;font-size:11px;color:#ffffff;text-transform:uppercase;line-height:16px">{{.Status}}</td></tr></table></td></tr>{{end}}
         {{if .Duration}}
-        <tr><td bgcolor="#edf2f7" style="padding:8px 12px;color:#1a365d;font-size:14px;font-weight:600;border-bottom:1px solid #cbd5e0">Duration</td>
-            <td style="padding:8px 12px;color:#2d3748;font-size:14px;border-bottom:1px solid #cbd5e0;font-family:Menlo,Consolas,monospace">{{.Duration}}</td></tr>{{end}}
-        <tr><td bgcolor="#edf2f7" style="padding:8px 12px;color:#1a365d;font-size:14px;font-weight:600;border-bottom:1px solid #cbd5e0">Run ID</td>
-            <td style="padding:8px 12px;color:#2d3748;font-size:14px;border-bottom:1px solid #cbd5e0;font-family:Menlo,Consolas,monospace">{{.RunID}}</td></tr>
-        <tr><td bgcolor="#edf2f7" style="padding:8px 12px;color:#1a365d;font-size:14px;font-weight:600;border-bottom:1px solid #cbd5e0">Time</td>
-            <td style="padding:8px 12px;color:#2d3748;font-size:14px;border-bottom:1px solid #cbd5e0">{{.Timestamp}}</td></tr>
+        <tr><td bgcolor="#111114" width="96" style="padding:10px 14px;color:#a1a1aa;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;font-family:Menlo,Consolas,monospace;border-bottom:1px solid #27272a">Duration</td>
+            <td bgcolor="#18181b" style="padding:10px 14px;color:#e4e4e7;font-size:13px;border-bottom:1px solid #27272a;font-family:Menlo,Consolas,monospace">{{.Duration}}</td></tr>{{end}}
+        <tr><td bgcolor="#111114" width="96" style="padding:10px 14px;color:#a1a1aa;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;font-family:Menlo,Consolas,monospace;border-bottom:1px solid #27272a">Run ID</td>
+            <td bgcolor="#18181b" style="padding:10px 14px;color:#34d399;font-size:12px;border-bottom:1px solid #27272a;font-family:Menlo,Consolas,monospace">{{.RunID}}</td></tr>
+        <tr><td bgcolor="#111114" width="96" style="padding:10px 14px;color:#a1a1aa;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;font-family:Menlo,Consolas,monospace">Time</td>
+            <td bgcolor="#18181b" style="padding:10px 14px;color:#a1a1aa;font-size:12px;font-family:Menlo,Consolas,monospace">{{.Timestamp}}</td></tr>
       </table>
 
       {{if .HasWebURL}}
-      <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding-top:24px">
+      <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="left" style="padding-top:24px">
         <table cellpadding="0" cellspacing="0" border="0"><tr>
-          <td bgcolor="#1a365d" style="padding:10px 20px;text-align:center"><a href="{{.WebURL}}" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;font-family:Arial,sans-serif">View in Dashboard</a></td>
+          <td bgcolor="#064e3b" style="padding:9px 18px;border:1px solid #10b981;text-align:center"><a href="{{.WebURL}}" style="color:#34d399;text-decoration:none;font-size:12px;font-weight:600;font-family:Menlo,Consolas,monospace">View in Dashboard &rarr;</a></td>
           {{if .HasLogsURL}}
           <td width="10"></td>
-          <td bgcolor="#047857" style="padding:10px 20px;text-align:center"><a href="{{.LogsURL}}" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;font-family:Arial,sans-serif">View Logs</a></td>
+          <td bgcolor="#27272a" style="padding:9px 18px;border:1px solid #3f3f46;text-align:center"><a href="{{.LogsURL}}" style="color:#f4f4f5;text-decoration:none;font-size:12px;font-weight:600;font-family:Menlo,Consolas,monospace">&gt;_ View Logs</a></td>
           {{end}}
           {{if .HasReportURL}}
           <td width="10"></td>
-          <td bgcolor="#553c9a" style="padding:10px 20px;text-align:center"><a href="{{.ReportURL}}" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;font-family:Arial,sans-serif">View Report</a></td>
+          <td bgcolor="#3b0764" style="padding:9px 18px;border:1px solid #9333ea;text-align:center"><a href="{{.ReportURL}}" style="color:#d8b4fe;text-decoration:none;font-size:12px;font-weight:600;font-family:Menlo,Consolas,monospace">View Report &rarr;</a></td>
           {{end}}
         </tr></table>
       </td></tr></table>
@@ -167,8 +185,8 @@ var emailTmpl = template.Must(template.New("email").Parse(`<!DOCTYPE html>
     </td></tr>
 
     <!-- Footer -->
-    <tr><td align="center" bgcolor="#1a365d" style="padding:20px 32px;mso-line-height-rule:exactly">
-      <p style="margin:0;font-size:12px;color:#7eb8da;font-family:Arial,sans-serif;mso-line-height-rule:exactly">go-runner Automation Platform</p>
+    <tr><td class="footer" align="center" bgcolor="#111114" style="padding:16px 28px;border-top:1px solid #27272a;mso-line-height-rule:exactly">
+      <p style="margin:0;font-size:11px;color:#71717a;font-family:Menlo,Consolas,monospace;mso-line-height-rule:exactly">Crucible Automation Platform</p>
     </td></tr>
 
   </table>
@@ -236,9 +254,9 @@ func (s *Sender) SendRunStarted(runID, taskName, email string) error {
 	if s.smtpCfg == nil || email == "" {
 		return nil
 	}
-	subject := fmt.Sprintf("[go-runner] RUNNING: %s", taskName)
-	plain, html := s.buildNotification("🔵", "#3b82f6", fmt.Sprintf("Run started: %s", taskName),
-		runID, taskName, "", "", "", "", time.Now().Format(time.RFC3339))
+	subject := fmt.Sprintf("[Crucible] RUNNING: %s", taskName)
+	plain, html := s.buildNotification("🔵", "#0891b2", fmt.Sprintf("Run started: %s", taskName),
+		runID, taskName, "", "", "running", "", time.Now().Format(time.RFC3339))
 	return s.send(email, subject, plain, html)
 }
 
@@ -249,11 +267,11 @@ func (s *Sender) SendRunFinished(runID, taskName, status, email string) error {
 	}
 	var emoji, color, label string
 	if status == "failed" || status == "cancelled" {
-		emoji, color, label = "🔴", "#ef4444", "FAILED"
+		emoji, color, label = "🔴", "#e11d48", "FAILED"
 	} else {
-		emoji, color, label = "🟢", "#22c55e", "SUCCESS"
+		emoji, color, label = "🟢", "#059669", "SUCCESS"
 	}
-	subject := fmt.Sprintf("[go-runner] %s: %s", label, taskName)
+	subject := fmt.Sprintf("[Crucible] %s: %s", label, taskName)
 	plain, html := s.buildNotification(emoji, color, fmt.Sprintf("Run %s: %s", label, taskName),
 		runID, taskName, "", "", status, "", time.Now().Format(time.RFC3339))
 	return s.send(email, subject, plain, html)
@@ -264,9 +282,9 @@ func (s *Sender) SendJobStarted(runID, jobName, groupName, email string) error {
 	if s.smtpCfg == nil || email == "" {
 		return nil
 	}
-	subject := fmt.Sprintf("[go-runner] RUNNING: %s in %s", jobName, groupName)
-	plain, html := s.buildNotification("🔵", "#3b82f6", fmt.Sprintf("Job started: %s", jobName),
-		runID, "", jobName, groupName, "", "", time.Now().Format(time.RFC3339))
+	subject := fmt.Sprintf("[Crucible] RUNNING: %s in %s", jobName, groupName)
+	plain, html := s.buildNotification("🔵", "#0891b2", fmt.Sprintf("Job started: %s", jobName),
+		runID, "", jobName, groupName, "running", "", time.Now().Format(time.RFC3339))
 	return s.send(email, subject, plain, html)
 }
 
@@ -276,8 +294,8 @@ func (s *Sender) SendJobSuccess(runID, jobName, groupName string, durationMs int
 		return nil
 	}
 	duration := fmt.Sprintf("%dms", durationMs)
-	subject := fmt.Sprintf("[go-runner] SUCCESS: %s in %s", jobName, groupName)
-	plain, html := s.buildNotification("🟢", "#22c55e", fmt.Sprintf("Job succeeded: %s", jobName),
+	subject := fmt.Sprintf("[Crucible] SUCCESS: %s in %s", jobName, groupName)
+	plain, html := s.buildNotification("🟢", "#059669", fmt.Sprintf("Job succeeded: %s", jobName),
 		runID, "", jobName, groupName, "Success", duration, time.Now().Format(time.RFC3339))
 	return s.send(email, subject, plain, html)
 }
@@ -288,13 +306,32 @@ func (s *Sender) SendJobFailed(runID, jobName, groupName string, durationMs int6
 		return nil
 	}
 	duration := fmt.Sprintf("%dms", durationMs)
-	subject := fmt.Sprintf("[go-runner] FAILED: %s in %s", jobName, groupName)
-	plain, html := s.buildNotification("🔴", "#ef4444", fmt.Sprintf("Job failed: %s", jobName),
+	subject := fmt.Sprintf("[Crucible] FAILED: %s in %s", jobName, groupName)
+	plain, html := s.buildNotification("🔴", "#e11d48", fmt.Sprintf("Job failed: %s", jobName),
 		runID, "", jobName, groupName, "Failed", duration, time.Now().Format(time.RFC3339))
 	return s.send(email, subject, plain, html)
 }
 
+func parseRecipients(to string) []string {
+	parts := strings.FieldsFunc(to, func(r rune) bool {
+		return r == ',' || r == ';'
+	})
+	var recipients []string
+	for _, p := range parts {
+		addr := strings.TrimSpace(strings.NewReplacer("\r", "", "\n", "").Replace(p))
+		if addr != "" {
+			recipients = append(recipients, addr)
+		}
+	}
+	return recipients
+}
+
 func (s *Sender) send(to, subject, plainBody, htmlBody string) error {
+	recipients := parseRecipients(to)
+	if len(recipients) == 0 {
+		return nil
+	}
+
 	addr := fmt.Sprintf("%s:%d", s.smtpCfg.Host, s.smtpCfg.Port)
 
 	mailFrom := s.smtpCfg.User
@@ -316,16 +353,17 @@ func (s *Sender) send(to, subject, plainBody, htmlBody string) error {
 		}
 	}
 
+	toHeader := strings.Join(recipients, ", ")
 	boundary := "go-runner-boundary-01"
 	msg := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"%s\"\r\n\r\n"+
 		"--%s\r\nContent-Type: text/plain; charset=\"utf-8\"\r\n\r\n%s\r\n"+
 		"--%s\r\nContent-Type: text/html; charset=\"utf-8\"\r\n\r\n%s\r\n"+
 		"--%s--",
-		fromHeader, to, subject, boundary,
+		fromHeader, toHeader, subject, boundary,
 		boundary, plainBody,
 		boundary, htmlBody,
 		boundary)
-	return smtp.SendMail(addr, s.auth, mailFrom, []string{to}, []byte(msg))
+	return smtp.SendMail(addr, s.auth, mailFrom, recipients, []byte(msg))
 }
 
 // Disabled returns true if the sender is a no-op (no SMTP config).

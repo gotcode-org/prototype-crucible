@@ -102,3 +102,27 @@ jobs:
 		t.Errorf("expected OnSuccess=true and OnFailure=true, got %+v", nc)
 	}
 }
+
+func TestParseRecipients(t *testing.T) {
+	tests := []struct {
+		input string
+		want  []string
+	}{
+		{"a@example.com", []string{"a@example.com"}},
+		{"a@example.com, b@example.com", []string{"a@example.com", "b@example.com"}},
+		{" a@example.com ; b@example.com , ", []string{"a@example.com", "b@example.com"}},
+		{"", nil},
+	}
+	for _, tc := range tests {
+		got := parseRecipients(tc.input)
+		if len(got) != len(tc.want) {
+			t.Errorf("parseRecipients(%q) = %v, want %v", tc.input, got, tc.want)
+			continue
+		}
+		for i := range got {
+			if got[i] != tc.want[i] {
+				t.Errorf("parseRecipients(%q)[%d] = %q, want %q", tc.input, i, got[i], tc.want[i])
+			}
+		}
+	}
+}
