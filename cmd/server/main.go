@@ -97,7 +97,7 @@ func run(cfgPath, reportsDir, configsDir string) error {
 	sched := scheduler.New(nil) // runFn wired below
 
 	// Build email notifier from SMTP config (nil = no notifications)
-	notifier := notify.NewSender(cfg.SMTP, cfg.WebURL)
+	notifier := notify.NewSender(cfg.SMTP, cfg.WebURL, cfg.ReportsDir)
 	if notifier.Disabled() {
 		log.Println("[server] SMTP not configured — email notifications disabled")
 	} else {

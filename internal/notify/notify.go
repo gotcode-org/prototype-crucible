@@ -7,6 +7,9 @@ import (
 	"html/template"
 	"net/mail"
 	"net/smtp"
+	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -15,26 +18,32 @@ import (
 
 // Sender sends notification emails via SMTP.
 type Sender struct {
-	smtpCfg *config.SMTPConfig
-	auth    smtp.Auth
-	webURL  string
+	smtpCfg    *config.SMTPConfig
+	auth       smtp.Auth
+	webURL     string
+	reportsDir string
 }
 
 // NewSender creates a new Sender. If smtpCfg is nil, the sender is a no-op.
 // webURL is the base URL of the web dashboard for links in emails (e.g. "https://runner.example.com").
-func NewSender(smtpCfg *config.SMTPConfig, webURL string) *Sender {
-	s := &Sender{smtpCfg: smtpCfg, webURL: webURL}
+// reportsDir is the directory where HTML reports are stored, used to check if a job report exists.
+func NewSender(smtpCfg *config.SMTPConfig, webURL, reportsDir string) *Sender {
+	s := &Sender{
+		smtpCfg:    smtpCfg,
+		webURL:     strings.TrimRight(webURL, "/"),
+		reportsDir: reportsDir,
+	}
 	if smtpCfg != nil && smtpCfg.User != "" {
 		s.auth = smtp.PlainAuth("", smtpCfg.User, smtpCfg.Password, smtpCfg.Host)
 	}
 	return s
 }
 
-func (s *Sender) runURL(runID string, jobName string) string {
+func (s *Sender) runURL(runID, jobName string) string {
 	if s.webURL == "" {
 		return ""
 	}
-	u := s.webURL + "/runs/" + runID
+	u := s.webURL + "/runs/" + url.PathEscape(runID)
 	if jobName != "" {
 		safeID := strings.NewReplacer(
 			" ", "_", ".", "_", "/", "_", "\\", "_", ":", "_",
@@ -44,19 +53,51 @@ func (s *Sender) runURL(runID string, jobName string) string {
 	return u
 }
 
+func (s *Sender) logsURL(runID, jobName string) string {
+	if s.webURL == "" || jobName == "" {
+		return ""
+	}
+	return s.webURL + "/runs/" + url.PathEscape(runID) + "/logs/" + url.PathEscape(jobName)
+}
+
+func (s *Sender) reportURL(runID, jobName string) string {
+	if s.webURL == "" || s.reportsDir == "" || jobName == "" {
+		return ""
+	}
+	shard := ""
+	if len(runID) >= 4 {
+		shard = runID[0:2] + "/" + runID[2:4]
+	}
+	jobSlug := strings.ReplaceAll(jobName, " ", "_")
+	filename := fmt.Sprintf("%s_%s.html", runID, jobSlug)
+	diskPath := filepath.Join(s.reportsDir, shard, filename)
+	info, err := os.Stat(diskPath)
+	if err != nil || info.IsDir() {
+		return ""
+	}
+	if shard != "" {
+		return s.webURL + "/reports/" + shard + "/" + url.PathEscape(filename)
+	}
+	return s.webURL + "/reports/" + url.PathEscape(filename)
+}
+
 type notificationData struct {
-	Emoji     string
-	Color     string
-	Title     string
-	RunID     string
-	TaskName  string
-	JobName   string
-	GroupName string
-	Status    string
-	Duration  string
-	Timestamp string
-	WebURL    string
-	HasWebURL bool
+	Emoji        string
+	Color        string
+	Title        string
+	RunID        string
+	TaskName     string
+	JobName      string
+	GroupName    string
+	Status       string
+	Duration     string
+	Timestamp    string
+	WebURL       string
+	HasWebURL    bool
+	LogsURL      string
+	HasLogsURL   bool
+	ReportURL    string
+	HasReportURL bool
 }
 
 var emailTmpl = template.Must(template.New("email").Parse(`<!DOCTYPE html>
@@ -109,7 +150,17 @@ var emailTmpl = template.Must(template.New("email").Parse(`<!DOCTYPE html>
 
       {{if .HasWebURL}}
       <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding-top:24px">
-        <table cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#1a365d" style="padding:10px 24px;text-align:center"><a href="{{.WebURL}}" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;font-family:Arial,sans-serif">View in Dashboard</a></td></tr></table>
+        <table cellpadding="0" cellspacing="0" border="0"><tr>
+          <td bgcolor="#1a365d" style="padding:10px 20px;text-align:center"><a href="{{.WebURL}}" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;font-family:Arial,sans-serif">View in Dashboard</a></td>
+          {{if .HasLogsURL}}
+          <td width="10"></td>
+          <td bgcolor="#047857" style="padding:10px 20px;text-align:center"><a href="{{.LogsURL}}" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;font-family:Arial,sans-serif">View Logs</a></td>
+          {{end}}
+          {{if .HasReportURL}}
+          <td width="10"></td>
+          <td bgcolor="#553c9a" style="padding:10px 20px;text-align:center"><a href="{{.ReportURL}}" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;font-family:Arial,sans-serif">View Report</a></td>
+          {{end}}
+        </tr></table>
       </td></tr></table>
       {{end}}
 
@@ -128,6 +179,9 @@ var emailTmpl = template.Must(template.New("email").Parse(`<!DOCTYPE html>
 
 func (s *Sender) buildNotification(emoji, color, title, runID, taskName, jobName, groupName, status, duration, timestamp string) (string, string) {
 	u := s.runURL(runID, jobName)
+	logsU := s.logsURL(runID, jobName)
+	reportU := s.reportURL(runID, jobName)
+
 	plain := fmt.Sprintf("%s\n\n  Run ID:   %s", title, runID)
 	if taskName != "" {
 		plain += fmt.Sprintf("\n  Task:     %s", taskName)
@@ -146,23 +200,33 @@ func (s *Sender) buildNotification(emoji, color, title, runID, taskName, jobName
 	}
 	plain += fmt.Sprintf("\n  Time:     %s", timestamp)
 	if u != "" {
-		plain += fmt.Sprintf("\n  Web:      %s", u)
+		plain += fmt.Sprintf("\n  Dashboard: %s", u)
+	}
+	if logsU != "" {
+		plain += fmt.Sprintf("\n  Logs:      %s", logsU)
+	}
+	if reportU != "" {
+		plain += fmt.Sprintf("\n  Report:    %s", reportU)
 	}
 
 	var buf bytes.Buffer
 	emailTmpl.Execute(&buf, notificationData{
-		Emoji:     emoji,
-		Color:     color,
-		Title:     title,
-		RunID:     runID,
-		TaskName:  taskName,
-		JobName:   jobName,
-		GroupName: groupName,
-		Status:    status,
-		Duration:  duration,
-		Timestamp: timestamp,
-		WebURL:    u,
-		HasWebURL: u != "",
+		Emoji:        emoji,
+		Color:        color,
+		Title:        title,
+		RunID:        runID,
+		TaskName:     taskName,
+		JobName:      jobName,
+		GroupName:    groupName,
+		Status:       status,
+		Duration:     duration,
+		Timestamp:    timestamp,
+		WebURL:       u,
+		HasWebURL:    u != "",
+		LogsURL:      logsU,
+		HasLogsURL:   logsU != "",
+		ReportURL:    reportU,
+		HasReportURL: reportU != "",
 	})
 	return plain, buf.String()
 }
