@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"gopkg.in/yaml.v3"
+
 	"git.gotunix.net/samples-golang/ansible/internal/config"
 )
 
@@ -65,4 +67,38 @@ func TestBuildNotificationLinks(t *testing.T) {
 			t.Errorf("did not expect report link on run-level notification")
 		}
 	})
+}
+
+func TestBuildNotificationMapStandaloneOverride(t *testing.T) {
+	raw := `
+name: "Non Production Patching"
+notifications:
+  email: "justin.ovens@flightsafety.com"
+  on_start: true
+  on_success: true
+  on_failure: true
+jobs:
+  - name: Update non-prod database servers
+    command: "echo hi"
+    notifications:
+      email: "justin.ovens@flightsafety.com"
+      on_start: false
+      on_success: true
+      on_failure: true
+`
+	var cfg config.TaskConfig
+	if err := yaml.Unmarshal([]byte(raw), &cfg); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	m := BuildNotificationMap(&cfg)
+	nc, ok := EmailForJob(m, JoinGroupJob("standalone", "Update non-prod database servers"))
+	if !ok {
+		t.Fatalf("expected notification entry for standalone job")
+	}
+	if nc.OnStart {
+		t.Errorf("expected OnStart=false, got true")
+	}
+	if !nc.OnSuccess || !nc.OnFailure {
+		t.Errorf("expected OnSuccess=true and OnFailure=true, got %+v", nc)
+	}
 }
