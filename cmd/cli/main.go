@@ -520,7 +520,7 @@ Examples:
 				}
 				fmt.Printf("%-36s  %-20s  %-8s  %s\n",
 					t.Id, t.Name, revoked,
-					t.CreatedAt.AsTime().Format("2006-01-02 15:04"))
+					t.CreatedAt.AsTime().Local().Format("2006-01-02 15:04 MST"))
 			}
 			return nil
 		},
@@ -593,9 +593,9 @@ func showRun(ctx context.Context, client runner.JobServiceClient, runID string) 
 	fmt.Printf("Run ID:   %s\n", run.RunId)
 	fmt.Printf("Config:   %s\n", run.ConfigPath)
 	fmt.Printf("Status:   %s\n", statusIcon(run.Status))
-	fmt.Printf("Started:  %s\n", run.StartedAt.AsTime().Format(time.RFC3339))
+	fmt.Printf("Started:  %s\n", run.StartedAt.AsTime().Local().Format(time.RFC3339))
 	if run.FinishedAt != nil {
-		fmt.Printf("Finished: %s\n", run.FinishedAt.AsTime().Format(time.RFC3339))
+		fmt.Printf("Finished: %s\n", run.FinishedAt.AsTime().Local().Format(time.RFC3339))
 	}
 	fmt.Println()
 	fmt.Printf("%-40s  %-12s  %-10s  %s\n", "JOB", "GROUP", "STATE", "DURATION")
@@ -616,7 +616,7 @@ func listRuns(ctx context.Context, client runner.JobServiceClient) error {
 		fmt.Printf("%-36s  %-10s  %-50s  %s\n",
 			r.RunId, statusIcon(r.Status),
 			truncate(r.ConfigPath, 50),
-			r.StartedAt.AsTime().Format("2006-01-02 15:04:05"))
+			r.StartedAt.AsTime().Local().Format("2006-01-02 15:04:05 MST"))
 	}
 	return nil
 }
@@ -690,7 +690,7 @@ func printSchedules(schedules []*runner.Schedule) {
 		}
 		nextRun := "-"
 		if s.NextRun != nil {
-			nextRun = s.NextRun.AsTime().Format("2006-01-02 15:04")
+			nextRun = s.NextRun.AsTime().Local().Format("2006-01-02 15:04 MST")
 		}
 		fmt.Printf("%-36s  %-30s  %-12s  %-8s  %s\n",
 			s.Id, s.Name, triggerType, enabled, nextRun)
