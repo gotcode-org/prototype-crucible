@@ -691,6 +691,8 @@ func printSchedules(schedules []*runner.Schedule) {
 		nextRun := "-"
 		if s.NextRun != nil {
 			nextRun = s.NextRun.AsTime().Local().Format("2006-01-02 15:04 MST")
+		} else if s.RunAt != nil {
+			nextRun = s.RunAt.AsTime().Local().Format("2006-01-02 15:04 MST")
 		}
 		fmt.Printf("%-36s  %-30s  %-12s  %-8s  %s\n",
 			s.Id, s.Name, triggerType, enabled, nextRun)
